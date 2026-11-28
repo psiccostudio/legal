@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Panel Admin · Psiccostudio</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main>
+  <h1>Panel de pagos · Psiccostudio</h1>
+  <p class="subtitulo">Uso exclusivo del administrador. La clave solo se guarda en esta pestaña (sessionStorage).</p>
+
+  <section class="tarjeta" id="secLogin">
+    <h2>Conectar con el Worker</h2>
+    <div class="campo">
+      <label for="adminToken">ADMIN_TOKEN</label>
+      <input id="adminToken" type="password" placeholder="Pega aquí tu ADMIN_TOKEN">
+    </div>
+    <button type="button" class="btn-principal" id="btnEntrar">Entrar</button>
+    <div id="errLogin" class="aviso aviso-err oculto"></div>
+  </section>
+
+  <div id="secPanel" class="oculto">
+    <div class="acciones" style="margin-bottom:16px">
+      <button type="button" class="btn-secundario" id="btnRecargar">Recargar pendientes</button>
+      <button type="button" class="btn-secundario" id="btnVerPases">Ver pases activos</button>
+      <button type="button" class="btn-peligro" id="btnSalir">Cerrar sesión</button>
+    </div>
+
+    <section class="tarjeta">
+      <h2>Pagos pendientes de verificar en BBVA Provincial</h2>
+      <div id="listaPendientes"><p class="ayuda">Cargando…</p></div>
+    </section>
+
+    <section class="tarjeta">
+      <h2>Activar o revocar un correo manualmente</h2>
+      <div class="campo">
+        <label for="manualCorreo">Correo de Google</label>
+        <input id="manualCorreo" type="email" placeholder="psicologo@gmail.com">
+      </div>
+      <div class="campo">
+        <label for="manualDias">Días a acreditar</label>
+        <input id="manualDias" type="number" value="30" min="1" max="366">
+      </div>
+      <div class="acciones">
+        <button type="button" class="btn-principal" style="width:auto" id="btnManualActivar">Activar / extender</button>
+        <button type="button" class="btn-peligro" id="btnManualRevocar">Revocar pase</button>
+      </div>
+      <div id="msgManual" class="aviso oculto"></div>
+    </section>
+
+    <section class="tarjeta oculto" id="secPases">
+      <h2>Pases activos</h2>
+      <div id="listaPases"></div>
+    </section>
+  </div>
+</main>
+
+<script src="config.js"></script>
+<script>
+  const cfg = window.PSICCO_CONFIG || {};
+  const workerUrl = (cfg.workerUrl || '').replace(/\/+$/, '');
+  const KEY = 'psicco_admin_token';
+
+  function getToken() { return sessionStorage.getItem(KEY) || ''; }
+
+  async function apiAdmin(ruta, opciones = {}) {
+    const res = await fetch(`${workerUrl}${ruta}`, {
+      ...opciones,
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${getToken()}`,
+        ...(opciones.headers || {}),
+      },
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+    return data;
+  }
+
+  function escapar(s) {
+    return String(s ?? '').replace(/[&<>"']/g, (c) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+    }[c]));
+  }
+
+  async function cargarPendientes() {
+    const cont = document.getElementById('listaPendientes');
+    cont.innerHTML = '<p class="ayuda">Cargando…</p>';
+    try {
+      const { solicitudes } = await apiAdmin('/v1/admin/solicitudes?estado=pendiente');
+      if (!solicitudes || solicitudes.length === 0) {
+        cont.innerHTML = '<p class="ayuda">No hay pagos pendientes.</p>';
+        return;
+      }
+      cont.innerHTML = solicitudes.map((s) => `
+        <div class="caja-suave" style="margin-bottom:12px">
+          <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
+            <strong>${escapar(s.correo)}</strong>
+            <span class="insignia">Ref: ${escapar(s.ref6 || s.referencia)}</span>
+          </div>
+          <p class="ayuda" style="margin:6px 0 0">
+            Banco: ${escapar(s.banco_emisor || 'No indicado')} ·
+            Tel: ${escapar(s.telefono_emisor || '—')} ·
+            Monto: ${s.monto_bs ? `Bs. ${Number(s.monto_bs).toFixed(2)}` : '—'}
+          </p>
+          <p class="ayuda" style="margin:2px 0 0">Reportado: ${escapar(s.creado_el)}</p>
+          <div class="acciones">
+            <button type="button" class="btn-principal" style="width:auto;padding:8px 14px" data-aprobar="${escapar(s.id)}">Aprobar (+30 días)</button>
+            <button type="button" class="btn-peligro" data-rechazar="${escapar(s.id)}">Rechazar</button>
+          </div>
+        </div>
+      `).join('');
+
+      cont.querySelectorAll('[data-aprobar]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          btn.disabled = true;
+          try {
+            const res = await apiAdmin('/v1/admin/aprobar', {
+              method: 'POST',
+              body: JSON.stringify({ id: btn.getAttribute('data-aprobar') }),
+            });
+            alert(`Activado ${res.correo} hasta ${res.venceEl}`);
+            cargarPendientes();
+          } catch (err) {
+            alert('Error: ' + err.message);
+            btn.disabled = false;
+          }
+        });
+      });
+
+      cont.querySelectorAll('[data-rechazar]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const nota = prompt('Motivo del rechazo (opcional):') || '';
+          btn.disabled = true;
+          try {
+            await apiAdmin('/v1/admin/rechazar', {
+              method: 'POST',
+              body: JSON.stringify({ id: btn.getAttribute('data-rechazar'), nota }),
+            });
+            cargarPendientes();
+          } catch (err) {
+            alert('Error: ' + err.message);
+            btn.disabled = false;
+          }
+        });
+      });
+    } catch (err) {
+      cont.innerHTML = `<div class="aviso aviso-err">${escapar(err.message)}</div>`;
+    }
+  }
+
+  async function entrar(token) {
+    const errLogin = document.getElementById('errLogin');
+    errLogin.classList.add('oculto');
+    sessionStorage.setItem(KEY, token.trim());
+    try {
+      await apiAdmin('/v1/admin/solicitudes?estado=pendiente');
+      document.getElementById('secLogin').classList.add('oculto');
+      document.getElementById('secPanel').classList.remove('oculto');
+      cargarPendientes();
+    } catch (err) {
+      sessionStorage.removeItem(KEY);
+      errLogin.textContent = 'No se pudo autenticar: ' + err.message;
+      errLogin.classList.remove('oculto');
+    }
+  }
+
+  document.getElementById('btnEntrar').addEventListener('click', () => {
+    entrar(document.getElementById('adminToken').value);
+  });
+
+  document.getElementById('btnSalir').addEventListener('click', () => {
+    sessionStorage.removeItem(KEY);
+    location.reload();
+  });
+
+  document.getElementById('btnRecargar').addEventListener('click', cargarPendientes);
+
+  document.getElementById('btnVerPases').addEventListener('click', async () => {
+    const sec = document.getElementById('secPases');
+    const lista = document.getElementById('listaPases');
+    sec.classList.remove('oculto');
+    lista.innerHTML = '<p class="ayuda">Cargando…</p>';
+    try {
+      const { pases } = await apiAdmin('/v1/admin/pases');
+      if (!pases || pases.length === 0) {
+        lista.innerHTML = '<p class="ayuda">Aún no hay pases activos.</p>';
+        return;
+      }
+      lista.innerHTML = pases.map((p) => `
+        <div class="dato-fila" style="margin-bottom:8px">
+          <span><strong>${escapar(p.correo)}</strong></span>
+          <span class="insignia">Vence: ${escapar(p.vence_el)}</span>
+        </div>
+      `).join('');
+    } catch (err) {
+      lista.innerHTML = `<div class="aviso aviso-err">${escapar(err.message)}</div>`;
+    }
+  });
+
+  async function accionManual(revocar) {
+    const msg = document.getElementById('msgManual');
+    msg.className = 'aviso oculto';
+    const correo = document.getElementById('manualCorreo').value.trim().toLowerCase();
+    const dias = Number(document.getElementById('manualDias').value) || 30;
+    try {
+      const res = await apiAdmin('/v1/admin/pase', {
+        method: 'POST',
+        body: JSON.stringify(revocar ? { correo, revocar: true } : { correo, dias }),
+      });
+      msg.className = 'aviso aviso-ok';
+      msg.textContent = revocar
+        ? `Pase revocado para ${correo}.`
+        : `Pase activo para ${correo} hasta ${res.venceEl}.`;
+    } catch (err) {
+      msg.className = 'aviso aviso-err';
+      msg.textContent = err.message;
+    }
+  }
+
+  document.getElementById('btnManualActivar').addEventListener('click', () => accionManual(false));
+  document.getElementById('btnManualRevocar').addEventListener('click', () => accionManual(true));
+
+  if (getToken()) {
+    entrar(getToken());
+  }
+</script>
+</body>
+</html>

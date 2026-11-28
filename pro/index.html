@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Activar Pro · Psiccostudio</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main>
+  <h1>Psiccostudio Pro</h1>
+  <p class="subtitulo">Organiza tu consulta sin límites de pacientes, notas ni documentos. Activación con tu correo de Google.</p>
+
+  <section class="tarjeta">
+    <div class="precio-linea">
+      <span class="precio-usd" id="precioUsd">$10</span>
+      <span class="precio-periodo">/ mes (30 días)</span>
+    </div>
+    <p class="tasa-info" id="tasaInfo">Consultando tasa oficial BCV del día…</p>
+    <p class="ayuda" style="margin-top:8px">
+      Si ya tienes Pro vigente, los 30 días se suman a partir de tu fecha actual de vencimiento: no pierdes ningún día.
+    </p>
+  </section>
+
+  <section class="tarjeta">
+    <h2>1. Realiza tu Pago Móvil a BBVA Provincial</h2>
+    <p class="ayuda" style="margin-bottom:10px">Puedes pagar desde cualquier banco venezolano hacia estos datos:</p>
+    <div class="lista-datos">
+      <div class="dato-fila">
+        <div>
+          <span class="dato-etiqueta">Banco</span>
+          <span class="dato-valor" id="pmBanco">—</span>
+        </div>
+        <button type="button" class="btn-copiar" data-copiar="pmBanco">Copiar</button>
+      </div>
+      <div class="dato-fila">
+        <div>
+          <span class="dato-etiqueta">Teléfono</span>
+          <span class="dato-valor" id="pmTelefono">—</span>
+        </div>
+        <button type="button" class="btn-copiar" data-copiar="pmTelefono">Copiar</button>
+      </div>
+      <div class="dato-fila">
+        <div>
+          <span class="dato-etiqueta">Cédula / RIF</span>
+          <span class="dato-valor" id="pmDocumento">—</span>
+        </div>
+        <button type="button" class="btn-copiar" data-copiar="pmDocumento">Copiar</button>
+      </div>
+      <div class="dato-fila">
+        <div>
+          <span class="dato-etiqueta">Monto exacto en bolívares (tasa BCV)</span>
+          <span class="dato-valor" id="pmMontoBs">Calculando…</span>
+        </div>
+        <button type="button" class="btn-copiar" data-copiar="pmMontoBsRaw">Copiar</button>
+      </div>
+    </div>
+    <span id="pmMontoBsRaw" class="oculto"></span>
+  </section>
+
+  <section class="tarjeta" id="seccionFormulario">
+    <h2>2. Reporta tu pago para activar Pro</h2>
+    <form id="formPago" novalidate>
+      <div class="campo">
+        <label for="correo">Correo de Google que usas en Psiccostudio</label>
+        <input id="correo" name="correo" type="email" autocomplete="email" required placeholder="tu.correo@gmail.com">
+        <span class="ayuda">Debe ser exactamente la misma cuenta de Google con la que inicias sesión en la app.</span>
+      </div>
+
+      <div class="campo">
+        <label for="correoConfirmar">Confirma tu correo de Google</label>
+        <input id="correoConfirmar" name="correoConfirmar" type="email" autocomplete="off" required placeholder="Vuelve a escribir tu correo">
+      </div>
+
+      <div class="campo">
+        <label for="referencia">Últimos 6 dígitos de la referencia del Pago Móvil</label>
+        <input id="referencia" name="referencia" type="text" inputmode="numeric" required minlength="6" maxlength="20" placeholder="Ej: 765558 (o el número completo)">
+        <span class="ayuda">Escribe los últimos 6 números del comprobante para confirmar tu pago automáticamente.</span>
+      </div>
+
+      <div class="fila-dos">
+        <div class="campo">
+          <label for="bancoEmisor">Banco desde donde pagaste</label>
+          <select id="bancoEmisor" name="bancoEmisor">
+            <option value="">Selecciona tu banco</option>
+            <option value="Bancamiga">Bancamiga</option>
+            <option value="Banco de Venezuela">Banco de Venezuela (BDV)</option>
+            <option value="Mercantil">Mercantil</option>
+            <option value="Banesco">Banesco</option>
+            <option value="Provincial">BBVA Provincial</option>
+            <option value="BNC">BNC</option>
+            <option value="Bancaribe">Bancaribe</option>
+            <option value="Exterior">Banco Exterior</option>
+            <option value="Tesoro">Banco del Tesoro</option>
+            <option value="Otro">Otro banco</option>
+          </select>
+        </div>
+        <div class="campo">
+          <label for="telefonoEmisor">Teléfono desde donde pagaste (opcional)</label>
+          <input id="telefonoEmisor" name="telefonoEmisor" type="tel" maxlength="20" placeholder="0414-0000000">
+        </div>
+      </div>
+
+      <button type="submit" class="btn-principal" id="btnEnviar">Enviar comprobante de pago</button>
+      <div id="mensajeError" class="aviso aviso-err oculto" role="alert"></div>
+    </form>
+  </section>
+
+  <section class="tarjeta oculto" id="seccionExito">
+    <div class="aviso aviso-ok" style="margin-top:0">
+      <strong id="exitoTitulo">¡Reporte recibido!</strong>
+      <p style="margin-top:6px">
+        Registramos tu referencia <strong id="exitoRef"></strong> para el correo <strong id="exitoCorreo"></strong>.
+      </p>
+      <p style="margin-bottom:0" id="exitoDetalle">
+        En cuanto se confirme el ingreso en BBVA Provincial, tu plan Pro quedará activo automáticamente: solo abre Psiccostudio con esa cuenta de Google.
+      </p>
+    </div>
+    <div class="acciones" style="margin-top:14px">
+      <button type="button" class="btn-secundario" id="btnNuevoReporte">Reportar otro pago</button>
+    </div>
+  </section>
+
+  <section class="caja-suave">
+    <p style="margin-bottom:0; font-size:0.92rem">
+      <strong>Privacidad:</strong> este servidor solo guarda tu correo y la fecha de vencimiento del plan (más la referencia del pago). Tus pacientes, notas y documentos nunca salen de tu teléfono.
+    </p>
+  </section>
+
+  <footer>
+    <p>¿Dudas o problemas con tu pago? Escribe a <a id="linkSoporte" href="mailto:psiccostudio@gmail.com">psiccostudio@gmail.com</a>.</p>
+  </footer>
+</main>
+
+<script src="config.js"></script>
+<script>
+  const cfg = window.PSICCO_CONFIG || {};
+  const workerUrl = (cfg.workerUrl || '').replace(/\/+$/, '');
+  let montoBsActual = null;
+
+  document.getElementById('precioUsd').textContent = `$${cfg.precioUsd || 10}`;
+  document.getElementById('pmBanco').textContent = cfg.pagoMovil?.banco || 'BBVA Provincial (0108)';
+  document.getElementById('pmTelefono').textContent = cfg.pagoMovil?.telefono || '—';
+  document.getElementById('pmDocumento').textContent = cfg.pagoMovil?.documento || '—';
+  const soporte = cfg.correoSoporte || 'psiccostudio@gmail.com';
+  const linkSoporte = document.getElementById('linkSoporte');
+  linkSoporte.textContent = soporte;
+  linkSoporte.href = `mailto:${soporte}`;
+
+  // Botones copiar
+  document.querySelectorAll('.btn-copiar').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const id = btn.getAttribute('data-copiar');
+      const texto = (document.getElementById(id)?.textContent || '').trim();
+      if (!texto || texto === '—' || texto.includes('Calculando')) return;
+      try {
+        await navigator.clipboard.writeText(texto);
+        const orig = btn.textContent;
+        btn.textContent = 'Copiado';
+        setTimeout(() => { btn.textContent = orig; }, 1600);
+      } catch {
+        // Fallback silencioso si el navegador bloquea clipboard
+      }
+    });
+  });
+
+  // Cargar tasa BCV desde el Worker
+  async function cargarTasa() {
+    const tasaInfo = document.getElementById('tasaInfo');
+    const pmMontoBs = document.getElementById('pmMontoBs');
+    const pmMontoBsRaw = document.getElementById('pmMontoBsRaw');
+    if (!workerUrl || workerUrl.includes('REEMPLAZAR')) {
+      tasaInfo.textContent = 'Equivalente en bolívares a la tasa oficial BCV del día.';
+      pmMontoBs.textContent = `$${cfg.precioUsd || 10} a tasa BCV del día`;
+      return;
+    }
+    try {
+      const res = await fetch(`${workerUrl}/v1/tasa`);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+      if (typeof data.montoBs === 'number' && typeof data.tasaBcv === 'number') {
+        montoBsActual = data.montoBs;
+        const montoFmt = data.montoBs.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        const tasaFmt = data.tasaBcv.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        pmMontoBs.textContent = `Bs. ${montoFmt}`;
+        pmMontoBsRaw.textContent = data.montoBs.toFixed(2);
+        tasaInfo.textContent = `Tasa oficial BCV: Bs. ${tasaFmt} por USD · Total: Bs. ${montoFmt}`;
+      } else {
+        tasaInfo.textContent = 'Equivalente en bolívares a la tasa oficial BCV del día.';
+        pmMontoBs.textContent = `$${cfg.precioUsd || 10} a tasa BCV del día`;
+      }
+    } catch {
+      tasaInfo.textContent = 'No pudimos leer la tasa automáticamente. Calcula $10 a la tasa oficial BCV del día.';
+      pmMontoBs.textContent = `$${cfg.precioUsd || 10} a tasa BCV del día`;
+    }
+  }
+
+  cargarTasa();
+
+  // Envío del formulario
+  const form = document.getElementById('formPago');
+  const errBox = document.getElementById('mensajeError');
+  const btnEnviar = document.getElementById('btnEnviar');
+
+  function mostrarError(msg) {
+    errBox.textContent = msg;
+    errBox.classList.remove('oculto');
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    errBox.classList.add('oculto');
+
+    const correo = document.getElementById('correo').value.trim().toLowerCase();
+    const correo2 = document.getElementById('correoConfirmar').value.trim().toLowerCase();
+    const referencia = document.getElementById('referencia').value.trim();
+    const bancoEmisor = document.getElementById('bancoEmisor').value;
+    const telefonoEmisor = document.getElementById('telefonoEmisor').value.trim();
+
+    if (!correo || !/^[^\s@,;<>"]+@[^\s@,;<>"]+\.[^\s@,;<>"]+$/.test(correo)) {
+      return mostrarError('Escribe un correo electrónico válido.');
+    }
+    if (correo !== correo2) {
+      return mostrarError('Los dos correos no coinciden. Revísalos para evitar errores.');
+    }
+    const soloDigitosRef = referencia.replace(/\D+/g, '');
+    if (soloDigitosRef.length < 6) {
+      return mostrarError('Escribe al menos los últimos 6 dígitos numéricos de la referencia.');
+    }
+    if (!workerUrl || workerUrl.includes('REEMPLAZAR')) {
+      return mostrarError('Falta configurar workerUrl en config.js antes de publicar.');
+    }
+
+    btnEnviar.disabled = true;
+    btnEnviar.textContent = 'Enviando…';
+    try {
+      const res = await fetch(`${workerUrl}/v1/solicitud`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          correo,
+          metodo: 'pago_movil',
+          referencia,
+          bancoEmisor: bancoEmisor || null,
+          telefonoEmisor: telefonoEmisor || null,
+          montoBs: montoBsActual,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        return mostrarError(data.error || 'No se pudo registrar el reporte. Intenta de nuevo.');
+      }
+      document.getElementById('exitoRef').textContent = referencia.toUpperCase();
+      document.getElementById('exitoCorreo').textContent = correo;
+      if (data.activadoAutomaticamente && data.venceEl) {
+        document.getElementById('exitoTitulo').textContent = '¡Pago confirmado al instante!';
+        document.getElementById('exitoDetalle').textContent =
+          `Tu plan Pro ya está activo hasta el ${data.venceEl}. Abre Psiccostudio con esa cuenta de Google y se actualizará automáticamente.`;
+      } else {
+        document.getElementById('exitoTitulo').textContent = '¡Reporte recibido!';
+        document.getElementById('exitoDetalle').textContent =
+          'En cuanto se confirme el ingreso en BBVA Provincial, tu plan Pro quedará activo automáticamente: solo abre Psiccostudio con esa cuenta de Google.';
+      }
+      document.getElementById('seccionFormulario').classList.add('oculto');
+      document.getElementById('seccionExito').classList.remove('oculto');
+    } catch {
+      mostrarError('No pudimos conectar con el servidor. Verifica tu conexión e intenta de nuevo.');
+    } finally {
+      btnEnviar.disabled = false;
+      btnEnviar.textContent = 'Enviar comprobante de pago';
+    }
+  });
+
+  document.getElementById('btnNuevoReporte').addEventListener('click', () => {
+    form.reset();
+    document.getElementById('seccionExito').classList.add('oculto');
+    document.getElementById('seccionFormulario').classList.remove('oculto');
+  });
+</script>
+</body>
+</html>
