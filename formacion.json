@@ -123,6 +123,30 @@
       "vence": "2026-12-19",
       "destacado": false,
       "cancelado": false
+    },
+    {
+      "id": "2026-12-conductual-c1791f",
+      "titulo": "Conductual",
+      "tipo": "otro",
+      "tipo_otro": "Diplomado",
+      "dicta": "Jose Valecillos",
+      "fpv": "30914436",
+      "profesion": "Psicologia clinica",
+      "modalidad": "online",
+      "lugar": "Whatsapp",
+      "whatsapp": "+584127440414",
+      "inicio": "2026-12-08",
+      "hora": "19:00",
+      "cupos": "10",
+      "precio": "25",
+      "certificado": "Si",
+      "avalado_por": "Si",
+      "area": "otra",
+      "descripcion": "CD",
+      "publicado": "2026-11-30",
+      "vence": "2026-12-08",
+      "destacado": false,
+      "cancelado": false
     }
   ]
 }
