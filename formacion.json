@@ -2,27 +2,6 @@
   "formato": 1,
   "publicaciones": [
     {
-      "id": "ejemplo-curso-cancelado",
-      "titulo": "EJEMPLO Curso de terapia breve (cancelado)",
-      "tipo": "curso",
-      "dicta": "Ponente de ejemplo",
-      "fpv": "54321",
-      "modalidad": "presencial",
-      "lugar": "Lugar de ejemplo",
-      "entidad": "Zulia",
-      "correo": "curso@ejemplo.com",
-      "inicio": "2026-12-15",
-      "hora": "18:00",
-      "horas": 6,
-      "precio": "25 USD (precio de ejemplo)",
-      "area": "psicoterapia",
-      "descripcion": "Actividad de EJEMPLO marcada como cancelada. No es real.",
-      "publicado": "2026-11-16",
-      "vence": "2026-12-15",
-      "destacado": false,
-      "cancelado": true
-    },
-    {
       "id": "ejemplo-curso-enlace-whatsapp",
       "titulo": "EJEMPLO Diplomado en evaluación neuropsicológica",
       "tipo": "otro",
