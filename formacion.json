@@ -2,34 +2,6 @@
   "formato": 1,
   "publicaciones": [
     {
-      "id": "ejemplo-taller-fpv",
-      "titulo": "EJEMPLO Taller de primeros auxilios psicológicos",
-      "tipo": "taller",
-      "dicta": "Ponente de ejemplo",
-      "fpv": "12345",
-      "modalidad": "online",
-      "lugar": "Por videollamada",
-      "correo": "taller@ejemplo.com",
-      "inicio": "2026-12-05",
-      "hora": "09:00",
-      "horas": 8,
-      "precio": "20 USD (precio de ejemplo)",
-      "certificado": "Certificado de asistencia",
-      "dirigido_a": "Psicólogos y estudiantes de psicología",
-      "area": "clinica",
-      "descripcion": "Actividad de EJEMPLO para probar la app. No es real: no escribas a este correo.",
-      "imagenes": [
-        "ejemplo-afiche.png",
-        "ejemplo-programa.png",
-        "ejemplo-aula.png"
-      ],
-      "imagen_texto": "Afiche de ejemplo del taller",
-      "publicado": "2026-11-16",
-      "vence": "2026-12-05",
-      "destacado": false,
-      "cancelado": false
-    },
-    {
       "id": "ejemplo-masterclass-profesion",
       "titulo": "EJEMPLO Master class de orientación vocacional",
       "tipo": "master_class",
