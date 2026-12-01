@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src https://psiccostudio-pase.psiccostudio.workers.dev https://api.psiccostudio.com; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src data: https://psiccostudio.github.io; connect-src https://psiccostudio-pase.psiccostudio.workers.dev https://api.psiccostudio.com; base-uri 'none'; form-action 'none'">
   <meta name="robots" content="noindex, nofollow">
   <title>Panel Admin · Psiccostudio</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<main>
-  <h1>Panel de pagos · Psiccostudio</h1>
+<main style="max-width:780px">
+  <h1>Panel de administración · Psiccostudio</h1>
   <p class="subtitulo">Uso exclusivo del administrador. La clave solo se guarda en esta pestaña (sessionStorage).</p>
 
   <section class="tarjeta" id="secLogin">
@@ -25,38 +25,67 @@
   </section>
 
   <div id="secPanel" class="oculto">
-    <div class="acciones" style="margin-bottom:16px">
-      <button type="button" class="btn-secundario" id="btnRecargar">Recargar pendientes</button>
-      <button type="button" class="btn-secundario" id="btnVerPases">Ver pases activos</button>
-      <button type="button" class="btn-peligro" id="btnSalir">Cerrar sesión</button>
+    <div class="pestanas">
+      <button type="button" class="pestana activa" id="tabBtnFormacion">Formación · Cursos <span id="badgeFormacion"></span></button>
+      <button type="button" class="pestana" id="tabBtnPagos">Pagos Pro <span id="badgePagos"></span></button>
+      <button type="button" class="btn-peligro" style="margin-left:auto" id="btnSalir">Cerrar sesión</button>
     </div>
 
-    <section class="tarjeta">
-      <h2>Pagos pendientes de verificar en BBVA Provincial</h2>
-      <div id="listaPendientes"><p class="ayuda">Cargando…</p></div>
-    </section>
+    <!-- ==================== PESTAÑA FORMACIÓN ==================== -->
+    <div id="vistaFormacion">
+      <div class="acciones" style="margin-bottom:14px">
+        <button type="button" class="btn-secundario" id="btnRecargarFormacion">Recargar propuestas</button>
+        <button type="button" class="btn-secundario" id="btnVerPublicadas">Ver cursos publicados en la app</button>
+      </div>
 
-    <section class="tarjeta">
-      <h2>Activar o revocar un correo manualmente</h2>
-      <div class="campo">
-        <label for="manualCorreo">Correo de Google</label>
-        <input id="manualCorreo" type="email" placeholder="psicologo@gmail.com">
-      </div>
-      <div class="campo">
-        <label for="manualDias">Días a acreditar</label>
-        <input id="manualDias" type="number" value="30" min="1" max="366">
-      </div>
-      <div class="acciones">
-        <button type="button" class="btn-principal" style="width:auto" id="btnManualActivar">Activar / extender</button>
-        <button type="button" class="btn-peligro" id="btnManualRevocar">Revocar pase</button>
-      </div>
-      <div id="msgManual" class="aviso oculto"></div>
-    </section>
+      <div id="estadoGithub" class="aviso oculto" style="margin-bottom:16px"></div>
 
-    <section class="tarjeta oculto" id="secPases">
-      <h2>Pases activos</h2>
-      <div id="listaPases"></div>
-    </section>
+      <section class="tarjeta">
+        <h2>Cursos, talleres y diplomados por aprobar</h2>
+        <div id="listaPropuestas"><p class="ayuda">Cargando…</p></div>
+      </section>
+
+      <section class="tarjeta oculto" id="secPublicadas">
+        <h2>Publicados actualmente en Formación</h2>
+        <p class="ayuda" style="margin-bottom:12px">Los cambios en GitHub Pages tardan unos 5–10 minutos en verse al actualizar la app.</p>
+        <div id="listaPublicadas"></div>
+      </section>
+    </div>
+
+    <!-- ==================== PESTAÑA PAGOS PRO ==================== -->
+    <div id="vistaPagos" class="oculto">
+      <div class="acciones" style="margin-bottom:16px">
+        <button type="button" class="btn-secundario" id="btnRecargar">Recargar pendientes</button>
+        <button type="button" class="btn-secundario" id="btnVerPases">Ver pases activos</button>
+      </div>
+
+      <section class="tarjeta">
+        <h2>Pagos pendientes de verificar en BBVA Provincial</h2>
+        <div id="listaPendientes"><p class="ayuda">Cargando…</p></div>
+      </section>
+
+      <section class="tarjeta">
+        <h2>Activar o revocar un correo manualmente</h2>
+        <div class="campo">
+          <label for="manualCorreo">Correo de Google</label>
+          <input id="manualCorreo" type="email" placeholder="psicologo@gmail.com">
+        </div>
+        <div class="campo">
+          <label for="manualDias">Días a acreditar</label>
+          <input id="manualDias" type="number" value="30" min="1" max="366">
+        </div>
+        <div class="acciones">
+          <button type="button" class="btn-principal" style="width:auto" id="btnManualActivar">Activar / extender</button>
+          <button type="button" class="btn-peligro" id="btnManualRevocar">Revocar pase</button>
+        </div>
+        <div id="msgManual" class="aviso oculto"></div>
+      </section>
+
+      <section class="tarjeta oculto" id="secPases">
+        <h2>Pases activos</h2>
+        <div id="listaPases"></div>
+      </section>
+    </div>
   </div>
 </main>
 
@@ -88,11 +117,266 @@
     }[c]));
   }
 
+  // ───────────────────── Navegación entre pestañas ─────────────────────
+  function mostrarPestana(cual) {
+    const esForm = cual === 'formacion';
+    document.getElementById('vistaFormacion').classList.toggle('oculto', !esForm);
+    document.getElementById('vistaPagos').classList.toggle('oculto', esForm);
+    document.getElementById('tabBtnFormacion').classList.toggle('activa', esForm);
+    document.getElementById('tabBtnPagos').classList.toggle('activa', !esForm);
+  }
+
+  document.getElementById('tabBtnFormacion').addEventListener('click', () => mostrarPestana('formacion'));
+  document.getElementById('tabBtnPagos').addEventListener('click', () => mostrarPestana('pagos'));
+
+  // ───────────────────── Moderación de Formación ─────────────────────
+  function etiquetaTipo(d) {
+    if (d.tipo === 'otro' && d.tipo_otro) return d.tipo_otro;
+    const mapa = { curso: 'Curso', taller: 'Taller', master_class: 'Master class', otro: 'Otro' };
+    return mapa[d.tipo] || d.tipo;
+  }
+
+  async function cargarPropuestasFormacion() {
+    const cont = document.getElementById('listaPropuestas');
+    const banner = document.getElementById('estadoGithub');
+    cont.innerHTML = '<p class="ayuda">Cargando…</p>';
+    try {
+      const { propuestas, githubConfigurado } = await apiAdmin('/v1/admin/formacion/propuestas?estado=pendiente');
+      document.getElementById('badgeFormacion').textContent = propuestas.length ? `(${propuestas.length})` : '';
+
+      banner.classList.remove('oculto');
+      if (githubConfigurado) {
+        banner.className = 'aviso aviso-ok';
+        banner.textContent = '✓ Conectado a GitHub Pages: al tocar «Aprobar y publicar», el curso y sus imágenes se suben solos a la app.';
+      } else {
+        banner.className = 'aviso aviso-err';
+        banner.textContent = 'Falta configurar GITHUB_TOKEN en el Worker para publicar en un clic (npx wrangler secret put GITHUB_TOKEN).';
+      }
+
+      if (!propuestas || propuestas.length === 0) {
+        cont.innerHTML = '<p class="ayuda">No hay cursos ni diplomados pendientes de revisión.</p>';
+        return;
+      }
+
+      cont.innerHTML = propuestas.map((p) => {
+        const d = p.datos || {};
+        const cred = d.fpv ? `FPV: ${d.fpv}` : (d.profesion ? `Prof.: ${d.profesion}` : 'Sin FPV');
+        const lugarTxt = [d.modalidad, d.entidad, d.lugar].filter(Boolean).join(' · ');
+        const contactos = [
+          d.whatsapp ? `WhatsApp: ${d.whatsapp}` : '',
+          d.correo ? `Correo: ${d.correo}` : '',
+          d.enlace ? `Web: ${d.enlace}` : '',
+        ].filter(Boolean).join(' | ');
+
+        return `
+          <div class="caja-suave" id="card-${escapar(p.id)}" style="margin-bottom:16px">
+            <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px">
+              <span class="insignia">${escapar(etiquetaTipo(d))} · ${escapar(d.modalidad)}</span>
+              <span class="ayuda" style="margin:0">Enviado: ${escapar((p.creado_el || '').slice(0, 16).replace('T', ' '))}</span>
+            </div>
+            <h3 style="margin:4px 0 6px;font-size:1.12rem">${escapar(d.titulo)}</h3>
+            <p style="margin:0 0 6px"><strong>Dicta:</strong> ${escapar(d.dicta)} (${escapar(cred)})</p>
+            <p class="ayuda" style="margin:2px 0">
+              <strong>Inicio:</strong> ${escapar(d.inicio)}${d.hora ? ' · ' + escapar(d.hora) : ''}
+              · <strong>Mostrar hasta:</strong> ${escapar(d.vence)}
+              ${d.horas ? ` · <strong>Duración:</strong> ${escapar(d.horas)} h` : ''}
+            </p>
+            <p class="ayuda" style="margin:2px 0">
+              <strong>Ubicación:</strong> ${escapar(lugarTxt)}
+              ${d.area ? ` · <strong>Área:</strong> ${escapar(d.area)}` : ''}
+            </p>
+            <p class="ayuda" style="margin:2px 0">
+              <strong>Cupos:</strong> ${escapar(d.cupos || 'No especificado')}
+              · <strong>Precio:</strong> ${escapar(d.precio || 'No especificado')}
+              ${d.certificado ? ` · <strong>Certificado:</strong> ${escapar(d.certificado)}` : ''}
+            </p>
+            ${d.avalado_por ? `<p class="ayuda" style="margin:2px 0"><strong>Aval declarado:</strong> ${escapar(d.avalado_por)}</p>` : ''}
+            ${d.dirigido_a ? `<p class="ayuda" style="margin:2px 0"><strong>Dirigido a:</strong> ${escapar(d.dirigido_a)}</p>` : ''}
+            <p class="ayuda" style="margin:4px 0"><strong>Contacto:</strong> ${escapar(contactos)}</p>
+            ${d.descripcion ? `<p style="margin:8px 0 0;white-space:pre-line;font-size:0.95rem">${escapar(d.descripcion)}</p>` : ''}
+
+            <div id="imgs-${escapar(p.id)}" class="galeria-admin"></div>
+
+            <!-- Editor rápido opcional antes de aprobar -->
+            <div id="edit-${escapar(p.id)}" class="oculto" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--linea)">
+              <div class="fila-dos">
+                <div class="campo"><label>Título</label><input data-f="titulo" value="${escapar(d.titulo)}"></div>
+                <div class="campo"><label>Quién dicta</label><input data-f="dicta" value="${escapar(d.dicta)}"></div>
+              </div>
+              <div class="fila-dos">
+                <div class="campo"><label>Cupos</label><input data-f="cupos" value="${escapar(d.cupos || '')}" placeholder="Ej. 25 cupos"></div>
+                <div class="campo"><label>Precio</label><input data-f="precio" value="${escapar(d.precio || '')}" placeholder="Ej. 20 USD"></div>
+              </div>
+              <div class="fila-dos">
+                <div class="campo"><label>Inicio (AAAA-MM-DD)</label><input data-f="inicio" value="${escapar(d.inicio)}"></div>
+                <div class="campo"><label>Mostrar hasta (AAAA-MM-DD)</label><input data-f="vence" value="${escapar(d.vence)}"></div>
+              </div>
+              <div class="campo">
+                <label>Descripción</label>
+                <textarea rows="3" data-f="descripcion">${escapar(d.descripcion || '')}</textarea>
+              </div>
+            </div>
+
+            <div class="acciones" style="margin-top:12px">
+              <button type="button" class="btn-principal" style="width:auto;padding:9px 16px" data-aprobar-curso="${escapar(p.id)}">Aprobar y publicar</button>
+              ${p.num_imagenes > 0 ? `<button type="button" class="btn-secundario" data-ver-imgs="${escapar(p.id)}">Ver imágenes (${p.num_imagenes})</button>` : ''}
+              <button type="button" class="btn-secundario" data-editar-curso="${escapar(p.id)}">Editar texto</button>
+              <button type="button" class="btn-peligro" data-rechazar-curso="${escapar(p.id)}">Rechazar</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const mapaPorId = Object.fromEntries(propuestas.map((p) => [p.id, p.datos]));
+
+      cont.querySelectorAll('[data-ver-imgs]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const id = btn.getAttribute('data-ver-imgs');
+          const gal = document.getElementById(`imgs-${id}`);
+          btn.disabled = true;
+          btn.textContent = 'Cargando…';
+          try {
+            const det = await apiAdmin(`/v1/admin/formacion/propuesta?id=${encodeURIComponent(id)}`);
+            gal.innerHTML = (det.imagenes || []).map((img, idx) =>
+              `<img src="data:${escapar(img.mime)};base64,${escapar(img.base64)}" alt="Imagen ${idx + 1}">`
+            ).join('');
+            btn.remove();
+          } catch (err) {
+            alert('No se pudieron cargar las imágenes: ' + err.message);
+            btn.disabled = false;
+            btn.textContent = 'Ver imágenes';
+          }
+        });
+      });
+
+      cont.querySelectorAll('[data-editar-curso]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-editar-curso');
+          document.getElementById(`edit-${id}`).classList.toggle('oculto');
+        });
+      });
+
+      cont.querySelectorAll('[data-aprobar-curso]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const id = btn.getAttribute('data-aprobar-curso');
+          const base = { ...(mapaPorId[id] || {}) };
+          const cajaEdit = document.getElementById(`edit-${id}`);
+          if (cajaEdit && !cajaEdit.classList.contains('oculto')) {
+            cajaEdit.querySelectorAll('[data-f]').forEach((inp) => {
+              const k = inp.getAttribute('data-f');
+              base[k] = inp.value.trim();
+            });
+          }
+          if (!confirm(`¿Aprobar y publicar «${base.titulo}» en Formación?`)) return;
+          btn.disabled = true;
+          btn.textContent = 'Publicando…';
+          try {
+            const res = await apiAdmin('/v1/admin/formacion/aprobar', {
+              method: 'POST',
+              body: JSON.stringify({ id, datos: base }),
+            });
+            alert(
+              res.publicadoEnGitHub
+                ? '¡Publicado en GitHub Pages! En unos 5–10 minutos estará visible en la app.'
+                : 'Aprobada en la base de datos (recuerda configurar GITHUB_TOKEN para subirla a GitHub Pages).'
+            );
+            cargarPropuestasFormacion();
+          } catch (err) {
+            alert('Error al publicar: ' + err.message);
+            btn.disabled = false;
+            btn.textContent = 'Aprobar y publicar';
+          }
+        });
+      });
+
+      cont.querySelectorAll('[data-rechazar-curso]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const id = btn.getAttribute('data-rechazar-curso');
+          if (!confirm('¿Rechazar y descartar esta propuesta?')) return;
+          const nota = prompt('Nota interna opcional (motivo):') || '';
+          btn.disabled = true;
+          try {
+            await apiAdmin('/v1/admin/formacion/rechazar', {
+              method: 'POST',
+              body: JSON.stringify({ id, nota }),
+            });
+            cargarPropuestasFormacion();
+          } catch (err) {
+            alert('Error: ' + err.message);
+            btn.disabled = false;
+          }
+        });
+      });
+    } catch (err) {
+      cont.innerHTML = `<div class="aviso aviso-err">${escapar(err.message)}</div>`;
+    }
+  }
+
+  async function cargarPublicadas() {
+    const sec = document.getElementById('secPublicadas');
+    const lista = document.getElementById('listaPublicadas');
+    sec.classList.remove('oculto');
+    lista.innerHTML = '<p class="ayuda">Leyendo formacion.json desde GitHub…</p>';
+    try {
+      const { publicadas, githubConfigurado } = await apiAdmin('/v1/admin/formacion/publicadas');
+      if (!githubConfigurado) {
+        lista.innerHTML = '<p class="ayuda">Configura GITHUB_TOKEN en el Worker para ver y gestionar las publicadas.</p>';
+        return;
+      }
+      if (!publicadas || publicadas.length === 0) {
+        lista.innerHTML = '<p class="ayuda">Actualmente no hay cursos en formacion.json.</p>';
+        return;
+      }
+      lista.innerHTML = publicadas.map((a) => `
+        <div class="dato-fila" style="margin-bottom:8px;flex-wrap:wrap">
+          <div>
+            <strong>${escapar(a.titulo)}</strong>
+            ${a.cancelado ? '<span class="insignia" style="color:var(--err-texto)">CANCELADO</span>' : ''}
+            <span class="ayuda" style="margin:2px 0 0">${escapar(a.dicta)} · Inicio: ${escapar(a.inicio)} · Vence: ${escapar(a.vence)}${a.cupos ? ' · ' + escapar(a.cupos) : ''}</span>
+          </div>
+          <div class="acciones" style="margin:0">
+            ${!a.cancelado ? `<button type="button" class="btn-secundario" data-moderar="${escapar(a.id)}" data-accion="cancelar">Marcar cancelado</button>` : ''}
+            <button type="button" class="btn-peligro" data-moderar="${escapar(a.id)}" data-accion="quitar">Quitar</button>
+          </div>
+        </div>
+      `).join('');
+
+      lista.querySelectorAll('[data-moderar]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const id = btn.getAttribute('data-moderar');
+          const accion = btn.getAttribute('data-accion');
+          const msg = accion === 'quitar'
+            ? '¿Quitar definitivamente esta actividad de formacion.json?'
+            : '¿Marcar esta actividad como CANCELADA en la app?';
+          if (!confirm(msg)) return;
+          btn.disabled = true;
+          try {
+            await apiAdmin('/v1/admin/formacion/moderar-publicada', {
+              method: 'POST',
+              body: JSON.stringify({ id, accion }),
+            });
+            cargarPublicadas();
+          } catch (err) {
+            alert('Error: ' + err.message);
+            btn.disabled = false;
+          }
+        });
+      });
+    } catch (err) {
+      lista.innerHTML = `<div class="aviso aviso-err">${escapar(err.message)}</div>`;
+    }
+  }
+
+  document.getElementById('btnRecargarFormacion').addEventListener('click', cargarPropuestasFormacion);
+  document.getElementById('btnVerPublicadas').addEventListener('click', cargarPublicadas);
+
+  // ───────────────────── Pagos Pro ─────────────────────
   async function cargarPendientes() {
     const cont = document.getElementById('listaPendientes');
     cont.innerHTML = '<p class="ayuda">Cargando…</p>';
     try {
       const { solicitudes } = await apiAdmin('/v1/admin/solicitudes?estado=pendiente');
+      document.getElementById('badgePagos').textContent = solicitudes.length ? `(${solicitudes.length})` : '';
       if (!solicitudes || solicitudes.length === 0) {
         cont.innerHTML = '<p class="ayuda">No hay pagos pendientes.</p>';
         return;
@@ -162,6 +446,7 @@
       await apiAdmin('/v1/admin/solicitudes?estado=pendiente');
       document.getElementById('secLogin').classList.add('oculto');
       document.getElementById('secPanel').classList.remove('oculto');
+      cargarPropuestasFormacion();
       cargarPendientes();
     } catch (err) {
       sessionStorage.removeItem(KEY);

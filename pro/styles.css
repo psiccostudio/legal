@@ -168,7 +168,7 @@ label {
   margin-top: 4px;
 }
 
-input, select {
+input, select, textarea {
   width: 100%;
   padding: 11px 12px;
   border-radius: 10px;
@@ -178,10 +178,54 @@ input, select {
   font: inherit;
 }
 
-input:focus, select:focus {
+input:focus, select:focus, textarea:focus {
   outline: 2px solid var(--enlace);
   outline-offset: 1px;
   border-color: transparent;
+}
+
+.pestanas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.pestana {
+  padding: 9px 15px;
+  border: 1px solid var(--linea);
+  border-radius: 999px;
+  background: var(--tarjeta);
+  color: var(--texto);
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pestana.activa {
+  background: var(--enlace);
+  border-color: var(--enlace);
+  color: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  .pestana.activa { color: #0e1a24; }
+}
+
+.galeria-admin {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.galeria-admin img {
+  width: 132px;
+  height: 132px;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 1px solid var(--linea);
 }
 
 .fila-dos {
