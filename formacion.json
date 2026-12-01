@@ -75,28 +75,6 @@
       "cancelado": false
     },
     {
-      "id": "ejemplo-taller-la-guaira",
-      "titulo": "EJEMPLO Taller de psicología comunitaria",
-      "tipo": "taller",
-      "dicta": "Ponente de ejemplo",
-      "fpv": "24680",
-      "modalidad": "presencial",
-      "lugar": "Lugar de ejemplo",
-      "entidad": "La Guaira (Vargas)",
-      "correo": "comunitaria@ejemplo.com",
-      "inicio": "2026-12-19",
-      "hora": "10:00",
-      "horas": 4,
-      "precio": "10 USD (precio de ejemplo)",
-      "dirigido_a": "Psicólogos y estudiantes",
-      "area": "social",
-      "descripcion": "Actividad de EJEMPLO presencial en La Guaira. No es real.",
-      "publicado": "2026-11-16",
-      "vence": "2026-12-19",
-      "destacado": false,
-      "cancelado": false
-    },
-    {
       "id": "2026-12-conductual-c1791f",
       "titulo": "Conductual",
       "tipo": "otro",
