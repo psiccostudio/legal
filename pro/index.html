@@ -25,39 +25,85 @@
   </section>
 
   <section class="tarjeta">
-    <h2>1. Realiza tu Pago Móvil a BBVA Provincial</h2>
-    <p class="ayuda" style="margin-bottom:10px">Puedes pagar desde cualquier banco venezolano hacia estos datos:</p>
-    <div class="lista-datos">
-      <div class="dato-fila">
-        <div>
-          <span class="dato-etiqueta">Banco</span>
-          <span class="dato-valor" id="pmBanco">—</span>
-        </div>
-        <button type="button" class="btn-copiar" data-copiar="pmBanco">Copiar</button>
-      </div>
-      <div class="dato-fila">
-        <div>
-          <span class="dato-etiqueta">Teléfono</span>
-          <span class="dato-valor" id="pmTelefono">—</span>
-        </div>
-        <button type="button" class="btn-copiar" data-copiar="pmTelefono">Copiar</button>
-      </div>
-      <div class="dato-fila">
-        <div>
-          <span class="dato-etiqueta">Cédula / RIF</span>
-          <span class="dato-valor" id="pmDocumento">—</span>
-        </div>
-        <button type="button" class="btn-copiar" data-copiar="pmDocumento">Copiar</button>
-      </div>
-      <div class="dato-fila">
-        <div>
-          <span class="dato-etiqueta">Monto exacto en bolívares (tasa BCV)</span>
-          <span class="dato-valor" id="pmMontoBs">Calculando…</span>
-        </div>
-        <button type="button" class="btn-copiar" data-copiar="pmMontoBsRaw">Copiar</button>
-      </div>
+    <h2>1. Elige tu método de pago</h2>
+    <div class="pestanas" role="tablist" aria-label="Método de pago">
+      <button type="button" class="pestana activa" id="tabPagoMovil" role="tab" aria-selected="true">
+        Pago Móvil (Bs.)
+      </button>
+      <button type="button" class="pestana" id="tabBinancePay" role="tab" aria-selected="false">
+        Binance Pay (USDT)
+      </button>
     </div>
-    <span id="pmMontoBsRaw" class="oculto"></span>
+
+    <!-- Datos Pago Móvil -->
+    <div id="datosPagoMovil">
+      <p class="ayuda" style="margin-bottom:10px">Puedes pagar desde cualquier banco venezolano hacia estos datos en BBVA Provincial:</p>
+      <div class="lista-datos">
+        <div class="dato-fila">
+          <div>
+            <span class="dato-etiqueta">Banco</span>
+            <span class="dato-valor" id="pmBanco">—</span>
+          </div>
+          <button type="button" class="btn-copiar" data-copiar="pmBanco">Copiar</button>
+        </div>
+        <div class="dato-fila">
+          <div>
+            <span class="dato-etiqueta">Teléfono</span>
+            <span class="dato-valor" id="pmTelefono">—</span>
+          </div>
+          <button type="button" class="btn-copiar" data-copiar="pmTelefono">Copiar</button>
+        </div>
+        <div class="dato-fila">
+          <div>
+            <span class="dato-etiqueta">Cédula / RIF</span>
+            <span class="dato-valor" id="pmDocumento">—</span>
+          </div>
+          <button type="button" class="btn-copiar" data-copiar="pmDocumento">Copiar</button>
+        </div>
+        <div class="dato-fila">
+          <div>
+            <span class="dato-etiqueta">Monto exacto en bolívares (tasa BCV)</span>
+            <span class="dato-valor" id="pmMontoBs">Calculando…</span>
+          </div>
+          <button type="button" class="btn-copiar" data-copiar="pmMontoBsRaw">Copiar</button>
+        </div>
+      </div>
+      <span id="pmMontoBsRaw" class="oculto"></span>
+    </div>
+
+    <!-- Datos Binance Pay -->
+    <div id="datosBinancePay" class="oculto">
+      <p class="ayuda" style="margin-bottom:10px">
+        Envía <strong>USDT</strong> desde la app de Binance usando <strong>Binance Pay</strong> (sin comisión y acreditación rápida):
+      </p>
+      <div class="lista-datos">
+        <div class="dato-fila" id="filaBnPayId">
+          <div>
+            <span class="dato-etiqueta">Binance Pay ID</span>
+            <span class="dato-valor" id="bnPayId">—</span>
+          </div>
+          <button type="button" class="btn-copiar" data-copiar="bnPayId">Copiar</button>
+        </div>
+        <div class="dato-fila" id="filaBnCorreo">
+          <div>
+            <span class="dato-etiqueta">Correo de Binance Pay</span>
+            <span class="dato-valor" id="bnCorreo">—</span>
+          </div>
+          <button type="button" class="btn-copiar" data-copiar="bnCorreo">Copiar</button>
+        </div>
+        <div class="dato-fila">
+          <div>
+            <span class="dato-etiqueta">Monto exacto a enviar</span>
+            <span class="dato-valor" id="bnMontoUsdt">10 USDT</span>
+          </div>
+          <button type="button" class="btn-copiar" data-copiar="bnMontoUsdtRaw">Copiar</button>
+        </div>
+      </div>
+      <span id="bnMontoUsdtRaw" class="oculto">10</span>
+      <p class="ayuda" style="margin-top:10px">
+        En Binance: <em>Pagar (Pay) &rarr; Enviar &rarr; Pay ID o Correo &rarr; USDT</em>. Al finalizar, copia el <strong>ID de orden</strong> del comprobante.
+      </p>
+    </div>
   </section>
 
   <section class="tarjeta" id="seccionFormulario">
@@ -75,12 +121,12 @@
       </div>
 
       <div class="campo">
-        <label for="referencia">Últimos 6 dígitos de la referencia del Pago Móvil</label>
-        <input id="referencia" name="referencia" type="text" inputmode="numeric" required minlength="6" maxlength="20" placeholder="Ej: 765558 (o el número completo)">
-        <span class="ayuda">Escribe los últimos 6 números del comprobante para confirmar tu pago automáticamente.</span>
+        <label for="referencia" id="lblReferencia">Últimos 6 dígitos de la referencia del Pago Móvil</label>
+        <input id="referencia" name="referencia" type="text" inputmode="numeric" required minlength="6" maxlength="40" placeholder="Ej: 765558 (o el número completo)">
+        <span class="ayuda" id="ayudaReferencia">Escribe los últimos 6 números del comprobante para confirmar tu pago automáticamente.</span>
       </div>
 
-      <div class="fila-dos">
+      <div class="fila-dos" id="camposBancoMovil">
         <div class="campo">
           <label for="bancoEmisor">Banco desde donde pagaste</label>
           <select id="bancoEmisor" name="bancoEmisor">
@@ -115,7 +161,7 @@
         Registramos tu referencia <strong id="exitoRef"></strong> para el correo <strong id="exitoCorreo"></strong>.
       </p>
       <p style="margin-bottom:0" id="exitoDetalle">
-        En cuanto se confirme el ingreso en BBVA Provincial, tu plan Pro quedará activo automáticamente: solo abre Psiccostudio con esa cuenta de Google.
+        En cuanto se confirme el ingreso, tu plan Pro quedará activo automáticamente: solo abre Psiccostudio con esa cuenta de Google.
       </p>
     </div>
     <div class="acciones" style="margin-top:14px">
@@ -139,16 +185,70 @@
 <script>
   const cfg = window.PSICCO_CONFIG || {};
   const workerUrl = (cfg.workerUrl || '').replace(/\/+$/, '');
+  const precioUsd = Number(cfg.precioUsd || 10) || 10;
   let montoBsActual = null;
+  let metodoActivo = 'pago_movil';
 
-  document.getElementById('precioUsd').textContent = `$${cfg.precioUsd || 10}`;
+  document.getElementById('precioUsd').textContent = `$${precioUsd}`;
   document.getElementById('pmBanco').textContent = cfg.pagoMovil?.banco || 'BBVA Provincial (0108)';
   document.getElementById('pmTelefono').textContent = cfg.pagoMovil?.telefono || '—';
   document.getElementById('pmDocumento').textContent = cfg.pagoMovil?.documento || '—';
+
+  // Datos de Binance Pay
+  const bnPayId = (cfg.binancePay?.payId || '').trim();
+  const bnCorreo = (cfg.binancePay?.correo || '').trim();
+  if (bnPayId && !bnPayId.includes('REEMPLAZAR')) {
+    document.getElementById('bnPayId').textContent = bnPayId;
+  } else {
+    document.getElementById('filaBnPayId').classList.add('oculto');
+  }
+  if (bnCorreo && !bnCorreo.includes('REEMPLAZAR')) {
+    document.getElementById('bnCorreo').textContent = bnCorreo;
+  } else {
+    document.getElementById('filaBnCorreo').classList.add('oculto');
+  }
+  document.getElementById('bnMontoUsdt').textContent = `${precioUsd} USDT`;
+  document.getElementById('bnMontoUsdtRaw').textContent = String(precioUsd);
+
   const soporte = cfg.correoSoporte || 'psiccostudio@gmail.com';
   const linkSoporte = document.getElementById('linkSoporte');
   linkSoporte.textContent = soporte;
   linkSoporte.href = `mailto:${soporte}`;
+
+  // Selector de método de pago (Pago Móvil vs Binance Pay)
+  function seleccionarMetodo(nuevo) {
+    metodoActivo = nuevo;
+    const esBinance = nuevo === 'binance_pay';
+
+    document.getElementById('tabPagoMovil').classList.toggle('activa', !esBinance);
+    document.getElementById('tabPagoMovil').setAttribute('aria-selected', String(!esBinance));
+    document.getElementById('tabBinancePay').classList.toggle('activa', esBinance);
+    document.getElementById('tabBinancePay').setAttribute('aria-selected', String(esBinance));
+
+    document.getElementById('datosPagoMovil').classList.toggle('oculto', esBinance);
+    document.getElementById('datosBinancePay').classList.toggle('oculto', !esBinance);
+    document.getElementById('camposBancoMovil').classList.toggle('oculto', esBinance);
+
+    const lblRef = document.getElementById('lblReferencia');
+    const inputRef = document.getElementById('referencia');
+    const ayudaRef = document.getElementById('ayudaReferencia');
+
+    if (esBinance) {
+      lblRef.textContent = 'ID de orden de Binance Pay';
+      inputRef.setAttribute('inputmode', 'text');
+      inputRef.placeholder = 'Ej: 298374651928374651 (o los últimos 6 dígitos)';
+      ayudaRef.textContent = 'Pega el ID de orden que aparece en el comprobante de Binance Pay para confirmar tu pago automáticamente.';
+    } else {
+      lblRef.textContent = 'Últimos 6 dígitos de la referencia del Pago Móvil';
+      inputRef.setAttribute('inputmode', 'numeric');
+      inputRef.placeholder = 'Ej: 765558 (o el número completo)';
+      ayudaRef.textContent = 'Escribe los últimos 6 números del comprobante para confirmar tu pago automáticamente.';
+    }
+    document.getElementById('mensajeError').classList.add('oculto');
+  }
+
+  document.getElementById('tabPagoMovil').addEventListener('click', () => seleccionarMetodo('pago_movil'));
+  document.getElementById('tabBinancePay').addEventListener('click', () => seleccionarMetodo('binance_pay'));
 
   // Botones copiar
   document.querySelectorAll('.btn-copiar').forEach((btn) => {
@@ -173,8 +273,8 @@
     const pmMontoBs = document.getElementById('pmMontoBs');
     const pmMontoBsRaw = document.getElementById('pmMontoBsRaw');
     if (!workerUrl || workerUrl.includes('REEMPLAZAR')) {
-      tasaInfo.textContent = 'Equivalente en bolívares a la tasa oficial BCV del día.';
-      pmMontoBs.textContent = `$${cfg.precioUsd || 10} a tasa BCV del día`;
+      tasaInfo.textContent = 'Equivalente en bolívares a la tasa oficial BCV del día · o 10 USDT vía Binance Pay.';
+      pmMontoBs.textContent = `$${precioUsd} a tasa BCV del día`;
       return;
     }
     try {
@@ -187,14 +287,14 @@
         const tasaFmt = data.tasaBcv.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
         pmMontoBs.textContent = `Bs. ${montoFmt}`;
         pmMontoBsRaw.textContent = data.montoBs.toFixed(2);
-        tasaInfo.textContent = `Tasa oficial BCV: Bs. ${tasaFmt} por USD · Total: Bs. ${montoFmt}`;
+        tasaInfo.textContent = `Tasa oficial BCV: Bs. ${tasaFmt} por USD · Total: Bs. ${montoFmt} (o ${precioUsd} USDT en Binance Pay)`;
       } else {
-        tasaInfo.textContent = 'Equivalente en bolívares a la tasa oficial BCV del día.';
-        pmMontoBs.textContent = `$${cfg.precioUsd || 10} a tasa BCV del día`;
+        tasaInfo.textContent = `Equivalente en bolívares a la tasa oficial BCV del día · o ${precioUsd} USDT en Binance Pay.`;
+        pmMontoBs.textContent = `$${precioUsd} a tasa BCV del día`;
       }
     } catch {
-      tasaInfo.textContent = 'No pudimos leer la tasa automáticamente. Calcula $10 a la tasa oficial BCV del día.';
-      pmMontoBs.textContent = `$${cfg.precioUsd || 10} a tasa BCV del día`;
+      tasaInfo.textContent = `No pudimos leer la tasa automáticamente. Calcula $${precioUsd} a tasa oficial BCV (o paga ${precioUsd} USDT en Binance Pay).`;
+      pmMontoBs.textContent = `$${precioUsd} a tasa BCV del día`;
     }
   }
 
@@ -219,6 +319,7 @@
     const referencia = document.getElementById('referencia').value.trim();
     const bancoEmisor = document.getElementById('bancoEmisor').value;
     const telefonoEmisor = document.getElementById('telefonoEmisor').value.trim();
+    const esBinance = metodoActivo === 'binance_pay';
 
     if (!correo || !/^[^\s@,;<>"]+@[^\s@,;<>"]+\.[^\s@,;<>"]+$/.test(correo)) {
       return mostrarError('Escribe un correo electrónico válido.');
@@ -228,7 +329,11 @@
     }
     const soloDigitosRef = referencia.replace(/\D+/g, '');
     if (soloDigitosRef.length < 6) {
-      return mostrarError('Escribe al menos los últimos 6 dígitos numéricos de la referencia.');
+      return mostrarError(
+        esBinance
+          ? 'Pega el ID de orden de Binance Pay (debe tener al menos 6 dígitos).'
+          : 'Escribe al menos los últimos 6 dígitos numéricos de la referencia.',
+      );
     }
     if (!workerUrl || workerUrl.includes('REEMPLAZAR')) {
       return mostrarError('Falta configurar workerUrl en config.js antes de publicar.');
@@ -237,17 +342,25 @@
     btnEnviar.disabled = true;
     btnEnviar.textContent = 'Enviando…';
     try {
+      const payload = esBinance
+        ? {
+            correo,
+            metodo: 'binance_pay',
+            referencia,
+          }
+        : {
+            correo,
+            metodo: 'pago_movil',
+            referencia,
+            bancoEmisor: bancoEmisor || null,
+            telefonoEmisor: telefonoEmisor || null,
+            montoBs: montoBsActual,
+          };
+
       const res = await fetch(`${workerUrl}/v1/solicitud`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          correo,
-          metodo: 'pago_movil',
-          referencia,
-          bancoEmisor: bancoEmisor || null,
-          telefonoEmisor: telefonoEmisor || null,
-          montoBs: montoBsActual,
-        }),
+        body: JSON.stringify(payload),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
@@ -261,8 +374,9 @@
           `Tu plan Pro ya está activo hasta el ${data.venceEl}. Abre Psiccostudio con esa cuenta de Google y se actualizará automáticamente.`;
       } else {
         document.getElementById('exitoTitulo').textContent = '¡Reporte recibido!';
-        document.getElementById('exitoDetalle').textContent =
-          'En cuanto se confirme el ingreso en BBVA Provincial, tu plan Pro quedará activo automáticamente: solo abre Psiccostudio con esa cuenta de Google.';
+        document.getElementById('exitoDetalle').textContent = esBinance
+          ? 'En cuanto se confirme el ingreso en Binance Pay (suele tardar 1 a 2 minutos), tu plan Pro quedará activo automáticamente: solo abre Psiccostudio con esa cuenta de Google.'
+          : 'En cuanto se confirme el ingreso en BBVA Provincial, tu plan Pro quedará activo automáticamente: solo abre Psiccostudio con esa cuenta de Google.';
       }
       document.getElementById('seccionFormulario').classList.add('oculto');
       document.getElementById('seccionExito').classList.remove('oculto');

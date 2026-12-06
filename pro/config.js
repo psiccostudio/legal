@@ -14,7 +14,14 @@ window.PSICCO_CONFIG = {
     titular: "José Valecillos",
   },
 
-  // 3) Plan y contacto de soporte.
+  // 3) Datos de tu cuenta de Binance Pay para recibir USDT (0% comisión).
+  //    Solo se muestra el Binance Pay ID (no el correo, para evitar spam).
+  binancePay: {
+    payId: "955193013",
+    titular: "José Valecillos",
+  },
+
+  // 4) Plan y contacto de soporte.
   precioUsd: 10,
   diasPlan: 30,
   correoSoporte: "psiccostudio@gmail.com",

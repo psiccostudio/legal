@@ -60,7 +60,7 @@
       </div>
 
       <section class="tarjeta">
-        <h2>Pagos pendientes de verificar en BBVA Provincial</h2>
+        <h2>Pagos pendientes de verificar (Pago Móvil / Binance Pay)</h2>
         <div id="listaPendientes"><p class="ayuda">Cargando…</p></div>
       </section>
 
@@ -381,24 +381,28 @@
         cont.innerHTML = '<p class="ayuda">No hay pagos pendientes.</p>';
         return;
       }
-      cont.innerHTML = solicitudes.map((s) => `
+      cont.innerHTML = solicitudes.map((s) => {
+        const esBinance = s.metodo === 'binance_pay';
+        const detalle = esBinance
+          ? `Método: Binance Pay · Monto: ${s.monto_usdt ? `${Number(s.monto_usdt).toFixed(2)} USDT` : '10.00 USDT'}`
+          : `Banco: ${escapar(s.banco_emisor || 'No indicado')} · Tel: ${escapar(s.telefono_emisor || '—')} · Monto: ${s.monto_bs ? `Bs. ${Number(s.monto_bs).toFixed(2)}` : '—'}`;
+        const etiquetaRef = esBinance ? 'Orden' : 'Ref';
+        const valorRef = esBinance ? String(s.referencia || '').replace(/^binance:/i, '') : (s.ref6 || s.referencia);
+        return `
         <div class="caja-suave" style="margin-bottom:12px">
           <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
             <strong>${escapar(s.correo)}</strong>
-            <span class="insignia">Ref: ${escapar(s.ref6 || s.referencia)}</span>
+            <span class="insignia">${etiquetaRef}: ${escapar(valorRef)}</span>
           </div>
-          <p class="ayuda" style="margin:6px 0 0">
-            Banco: ${escapar(s.banco_emisor || 'No indicado')} ·
-            Tel: ${escapar(s.telefono_emisor || '—')} ·
-            Monto: ${s.monto_bs ? `Bs. ${Number(s.monto_bs).toFixed(2)}` : '—'}
-          </p>
+          <p class="ayuda" style="margin:6px 0 0">${detalle}</p>
           <p class="ayuda" style="margin:2px 0 0">Reportado: ${escapar(s.creado_el)}</p>
           <div class="acciones">
             <button type="button" class="btn-principal" style="width:auto;padding:8px 14px" data-aprobar="${escapar(s.id)}">Aprobar (+30 días)</button>
             <button type="button" class="btn-peligro" data-rechazar="${escapar(s.id)}">Rechazar</button>
           </div>
         </div>
-      `).join('');
+      `;
+      }).join('');
 
       cont.querySelectorAll('[data-aprobar]').forEach((btn) => {
         btn.addEventListener('click', async () => {
