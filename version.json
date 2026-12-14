@@ -1,0 +1,13 @@
+{
+  "version": "1.1.0",
+  "resumen": "Abono del 50 % al reservar, modo Sector público, horario fijo, terapia familiar, Mi material y respaldo entre equipos.",
+  "notas": [
+    "Abono del 50 % al agendar y saldo el día de la cita (cada parte conserva su fecha, moneda y tasa BCV).",
+    "Modo Sector público para llevar agenda e historia clínica institucional sin generar cobros pendientes.",
+    "Horario fijo recurrente por paciente y agrupación de terapia familiar con tarifas propias.",
+    "Biblioteca «Mi material» y respaldo inteligente con Google Drive entre Android y Windows.",
+    "Nuevo tema oscuro Pro «Vinotinto Reserva» en Ajustes › Apariencia."
+  ],
+  "urlAndroid": "https://play.google.com/store/apps/details?id=com.psiccostudio.app",
+  "urlWindows": "https://apps.microsoft.com/detail/9N03T3QLTLKD"
+}
