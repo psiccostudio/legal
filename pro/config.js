@@ -25,4 +25,5 @@ window.PSICCO_CONFIG = {
   precioUsd: 10,
   diasPlan: 30,
   correoSoporte: "psiccostudio@gmail.com",
+  whatsappSoporte: "584127440414",
 };

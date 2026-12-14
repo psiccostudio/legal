@@ -6,12 +6,21 @@
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src https://psiccostudio-pase.psiccostudio.workers.dev https://api.psiccostudio.com; base-uri 'none'; form-action 'none'">
   <title>Activar Pro · Psiccostudio</title>
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=2026121401">
 </head>
 <body>
 <main>
   <h1>Psiccostudio Pro</h1>
-  <p class="subtitulo">Organiza tu consulta sin límites de pacientes, notas ni documentos. Activación con tu correo de Google.</p>
+  <p class="subtitulo">Organiza tu consulta sin límites de pacientes, notas ni documentos. Activación vinculada a tu correo de Google.</p>
+
+  <div id="estadoSistema" class="estado-sistema oculto" role="status" aria-live="polite">
+    <span class="punto-estado" aria-hidden="true"></span>
+    <span id="estadoSistemaTexto">Verificando estado de activación automática…</span>
+  </div>
+
+  <div id="bannerCuenta" class="banner-cuenta oculto">
+    Activando Pro para tu cuenta de Psiccostudio: <strong id="bannerCuentaCorreo"></strong>
+  </div>
 
   <section class="tarjeta">
     <div class="precio-linea">
@@ -39,6 +48,12 @@
     <div id="datosPagoMovil">
       <p class="ayuda" style="margin-bottom:10px">Puedes pagar desde cualquier banco venezolano hacia estos datos en BBVA Provincial:</p>
       <div class="lista-datos">
+        <div class="dato-fila" id="filaPmTitular">
+          <div>
+            <span class="dato-etiqueta">Titular</span>
+            <span class="dato-valor" id="pmTitular">—</span>
+          </div>
+        </div>
         <div class="dato-fila">
           <div>
             <span class="dato-etiqueta">Banco</span>
@@ -51,14 +66,14 @@
             <span class="dato-etiqueta">Teléfono</span>
             <span class="dato-valor" id="pmTelefono">—</span>
           </div>
-          <button type="button" class="btn-copiar" data-copiar="pmTelefono">Copiar</button>
+          <button type="button" class="btn-copiar" data-copiar="pmTelefonoRaw">Copiar</button>
         </div>
         <div class="dato-fila">
           <div>
             <span class="dato-etiqueta">Cédula / RIF</span>
             <span class="dato-valor" id="pmDocumento">—</span>
           </div>
-          <button type="button" class="btn-copiar" data-copiar="pmDocumento">Copiar</button>
+          <button type="button" class="btn-copiar" data-copiar="pmDocumentoRaw">Copiar</button>
         </div>
         <div class="dato-fila">
           <div>
@@ -68,7 +83,15 @@
           <button type="button" class="btn-copiar" data-copiar="pmMontoBsRaw">Copiar</button>
         </div>
       </div>
+      <span id="pmTelefonoRaw" class="oculto"></span>
+      <span id="pmDocumentoRaw" class="oculto"></span>
       <span id="pmMontoBsRaw" class="oculto"></span>
+      <div class="acciones" style="margin-top:12px">
+        <button type="button" class="btn-secundario" id="btnCopiarTodoPm">Copiar todos los datos de Pago Móvil</button>
+      </div>
+      <p class="ayuda" style="margin-top:8px">
+        Transfiere el monto exacto (o redondea ligeramente hacia arriba, nunca menos).
+      </p>
     </div>
 
     <!-- Datos Binance Pay -->
@@ -77,6 +100,12 @@
         Envía <strong>USDT</strong> desde la app de Binance usando <strong>Binance Pay</strong> (sin comisión y acreditación rápida):
       </p>
       <div class="lista-datos">
+        <div class="dato-fila" id="filaBnTitular">
+          <div>
+            <span class="dato-etiqueta">Titular</span>
+            <span class="dato-valor" id="bnTitular">—</span>
+          </div>
+        </div>
         <div class="dato-fila" id="filaBnPayId">
           <div>
             <span class="dato-etiqueta">Binance Pay ID</span>
@@ -149,54 +178,123 @@
         </div>
       </div>
 
-      <button type="submit" class="btn-principal" id="btnEnviar">Enviar comprobante de pago</button>
+      <button type="submit" class="btn-principal" id="btnEnviar">Enviar comprobante y activar Pro</button>
       <div id="mensajeError" class="aviso aviso-err oculto" role="alert"></div>
     </form>
   </section>
 
-  <section class="tarjeta oculto" id="seccionExito">
-    <div class="aviso aviso-ok" style="margin-top:0">
-      <strong id="exitoTitulo">¡Reporte recibido!</strong>
+  <section class="tarjeta oculto" id="seccionExito" aria-live="polite">
+    <div id="exitoBanner" class="aviso aviso-ok" style="margin-top:0">
+      <strong id="exitoTitulo">Comprobante recibido</strong>
       <p style="margin-top:6px">
-        Registramos tu referencia <strong id="exitoRef"></strong> para el correo <strong id="exitoCorreo"></strong>.
+        Referencia <strong id="exitoRef"></strong> para <strong id="exitoCorreo"></strong>
+        <span class="insignia" id="exitoCodigo" style="margin-left:6px"></span>
       </p>
       <p style="margin-bottom:0" id="exitoDetalle">
-        En cuanto se confirme el ingreso, tu plan Pro quedará activo automáticamente: solo abre Psiccostudio con esa cuenta de Google.
+        Estamos verificando tu transferencia automáticamente…
       </p>
     </div>
+
+    <ol class="pasos-verificacion" id="pasosVerificacion">
+      <li class="paso-item paso-listo" id="paso1">
+        <span class="paso-icono" aria-hidden="true">✓</span>
+        <span>Comprobante registrado en Psiccostudio</span>
+      </li>
+      <li class="paso-item paso-activo" id="paso2">
+        <span class="paso-icono" id="paso2Icono" aria-hidden="true"><span class="spinner"></span></span>
+        <span id="paso2Texto">Esperando confirmación automática del banco…</span>
+      </li>
+      <li class="paso-item" id="paso3">
+        <span class="paso-icono" id="paso3Icono" aria-hidden="true">3</span>
+        <span id="paso3Texto">Plan Pro activado en tu cuenta</span>
+      </li>
+    </ol>
+
+    <div id="bloqueInstruccionApp" class="caja-suave oculto" style="margin-top:14px;margin-bottom:0">
+      <strong>Siguiente paso en la app:</strong>
+      <p style="margin:6px 0 0; font-size:0.93rem">
+        Abre Psiccostudio con tu cuenta <strong id="instruccionCorreo"></strong>, entra a <em>Ajustes › Tu plan</em> y toca <strong>«Comprobar plan de mi cuenta»</strong>. También te enviamos un correo de confirmación.
+      </p>
+    </div>
+
+    <div id="bloqueAyudaPendiente" class="caja-suave oculto" style="margin-top:14px;margin-bottom:0">
+      <p style="margin-bottom:10px; font-size:0.93rem" id="textoAyudaPendiente">
+        Tu reporte quedó guardado de forma segura (no hace falta volver a pagar). Si el banco está demorando en notificar o hubo un error en un dígito, escríbenos y lo activamos al momento:
+      </p>
+      <div class="acciones" style="margin-top:0">
+        <a id="btnWhatsappAyuda" class="btn-whatsapp oculto" target="_blank" rel="noopener noreferrer">Escribir por WhatsApp con mis datos</a>
+        <a id="btnCorreoAyuda" class="btn-secundario" href="mailto:psiccostudio@gmail.com">Enviar correo</a>
+      </div>
+    </div>
+
     <div class="acciones" style="margin-top:14px">
+      <button type="button" class="btn-secundario oculto" id="btnReintentarConsulta">Comprobar ahora</button>
       <button type="button" class="btn-secundario" id="btnNuevoReporte">Reportar otro pago</button>
     </div>
   </section>
 
-  <section class="caja-suave">
-    <p style="margin-bottom:0; font-size:0.92rem">
-      <strong>Privacidad:</strong> este servidor solo guarda tu correo y la fecha de vencimiento del plan (más la referencia del pago). Tus pacientes, notas y documentos nunca salen de tu teléfono.
+  <section class="garantia-caja">
+    <p style="margin-bottom:6px">
+      <strong>Garantía de activación:</strong> cada reporte queda guardado con fecha y referencia. Si el banco tarda en enviar el aviso o cometiste un error al escribir la referencia, activamos tu cuenta manualmente con tu captura de pago sin costo adicional.
+    </p>
+    <p style="margin-bottom:0; font-size:0.9rem; color:var(--suave)">
+      <strong>Privacidad:</strong> este servidor solo guarda tu correo y la fecha de vencimiento del plan (más la referencia del pago). Tus pacientes, notas y documentos nunca salen de tu dispositivo.
     </p>
   </section>
 
   <footer>
-    <p>¿Dudas o problemas con tu pago? Escribe a <a id="linkSoporte" href="mailto:psiccostudio@gmail.com">psiccostudio@gmail.com</a>.</p>
+    <p>
+      ¿Dudas o problemas con tu pago?
+      <a id="linkWhatsappFooter" class="oculto" target="_blank" rel="noopener noreferrer">WhatsApp de soporte</a>
+      <span id="sepSoporteFooter" class="oculto"> · </span>
+      <a id="linkSoporte" href="mailto:psiccostudio@gmail.com">psiccostudio@gmail.com</a>.
+    </p>
     <p style="margin-top:6px"><a href="../terminos.html">Términos y condiciones</a> · <a href="../privacidad.html">Política de privacidad</a></p>
   </footer>
 </main>
 
-<script src="config.js?v=2026120601"></script>
+<script src="config.js?v=2026121401"></script>
 <script>
   const cfg = window.PSICCO_CONFIG || {};
   const workerUrl = (cfg.workerUrl || '').replace(/\/+$/, '');
   const precioUsd = Number(cfg.precioUsd || 10) || 10;
+  const soporteCorreo = cfg.correoSoporte || 'psiccostudio@gmail.com';
+  const whatsappSoporte = String(cfg.whatsappSoporte || '').replace(/\D+/g, '');
+  const KEY_ULTIMO_REPORTE = 'psicco_ultimo_reporte_v1';
+
   let montoBsActual = null;
   let metodoActivo = 'pago_movil';
+  let estadoConfirmadores = null;
+  let timerPolling = null;
+  let intentosPolling = 0;
+  let reporteActual = null;
+
+  const pmTitular = (cfg.pagoMovil?.titular || '').trim();
+  const pmBanco = cfg.pagoMovil?.banco || 'BBVA Provincial (0108)';
+  const pmTelefono = cfg.pagoMovil?.telefono || '—';
+  const pmDocumento = cfg.pagoMovil?.documento || '—';
 
   document.getElementById('precioUsd').textContent = `$${precioUsd}`;
-  document.getElementById('pmBanco').textContent = cfg.pagoMovil?.banco || 'BBVA Provincial (0108)';
-  document.getElementById('pmTelefono').textContent = cfg.pagoMovil?.telefono || '—';
-  document.getElementById('pmDocumento').textContent = cfg.pagoMovil?.documento || '—';
+  if (pmTitular) {
+    document.getElementById('pmTitular').textContent = pmTitular;
+  } else {
+    document.getElementById('filaPmTitular').classList.add('oculto');
+  }
+  document.getElementById('pmBanco').textContent = pmBanco;
+  document.getElementById('pmTelefono').textContent = pmTelefono;
+  document.getElementById('pmTelefonoRaw').textContent = pmTelefono.replace(/\D+/g, '');
+  document.getElementById('pmDocumento').textContent = pmDocumento;
+  document.getElementById('pmDocumentoRaw').textContent = pmDocumento.replace(/\D+/g, '');
 
   // Datos de Binance Pay
+  const bnTitular = (cfg.binancePay?.titular || '').trim();
   const bnPayId = (cfg.binancePay?.payId || '').trim();
   const bnCorreo = (cfg.binancePay?.correo || '').trim();
+  if (bnTitular) {
+    document.getElementById('bnTitular').textContent = bnTitular;
+  } else {
+    document.getElementById('filaBnTitular').classList.add('oculto');
+  }
   if (bnPayId && !bnPayId.includes('REEMPLAZAR')) {
     document.getElementById('bnPayId').textContent = bnPayId;
   } else {
@@ -210,10 +308,107 @@
   document.getElementById('bnMontoUsdt').textContent = `${precioUsd} USDT`;
   document.getElementById('bnMontoUsdtRaw').textContent = String(precioUsd);
 
-  const soporte = cfg.correoSoporte || 'psiccostudio@gmail.com';
   const linkSoporte = document.getElementById('linkSoporte');
-  linkSoporte.textContent = soporte;
-  linkSoporte.href = `mailto:${soporte}`;
+  linkSoporte.textContent = soporteCorreo;
+  linkSoporte.href = `mailto:${soporteCorreo}`;
+  if (whatsappSoporte) {
+    const linkWa = document.getElementById('linkWhatsappFooter');
+    linkWa.href = `https://wa.me/${whatsappSoporte}?text=${encodeURIComponent('Hola, tengo una consulta sobre mi pago de Psiccostudio Pro.')}`;
+    linkWa.classList.remove('oculto');
+    document.getElementById('sepSoporteFooter').classList.remove('oculto');
+  }
+
+  // Prellenado seguro de correo desde #correo=... (enviado por la app de Windows)
+  (function prellenarCorreoDesdeHash() {
+    try {
+      const hash = (window.location.hash || '').replace(/^#/, '');
+      if (!hash) return;
+      const params = new URLSearchParams(hash);
+      const correoHash = (params.get('correo') || '').trim().toLowerCase();
+      if (/^[^\s@,;<>"]+@[^\s@,;<>"]+\.[^\s@,;<>"]+$/.test(correoHash)) {
+        document.getElementById('correo').value = correoHash;
+        document.getElementById('correoConfirmar').value = correoHash;
+        document.getElementById('bannerCuentaCorreo').textContent = correoHash;
+        document.getElementById('bannerCuenta').classList.remove('oculto');
+        history.replaceState(null, '', window.location.pathname + window.location.search);
+      }
+    } catch {
+      // Ignora si el hash no es válido
+    }
+  })();
+
+  // Copiar al portapapeles con fallback clásico
+  async function copiarTexto(texto) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      try {
+        await navigator.clipboard.writeText(texto);
+        return true;
+      } catch {
+        // Continúa al fallback
+      }
+    }
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = texto;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    } catch {
+      return false;
+    }
+  }
+
+  function marcarCopiado(btn) {
+    const orig = btn.textContent;
+    btn.textContent = 'Copiado';
+    setTimeout(() => { btn.textContent = orig; }, 1600);
+  }
+
+  document.querySelectorAll('.btn-copiar').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const id = btn.getAttribute('data-copiar');
+      const texto = (document.getElementById(id)?.textContent || '').trim();
+      if (!texto || texto === '—' || texto.includes('Calculando')) return;
+      if (await copiarTexto(texto)) {
+        marcarCopiado(btn);
+      }
+    });
+  });
+
+  document.getElementById('btnCopiarTodoPm').addEventListener('click', async (e) => {
+    const lineas = [
+      `Banco: ${pmBanco}`,
+      `Teléfono: ${pmTelefono.replace(/\D+/g, '')}`,
+      `Cédula/RIF: ${pmDocumento.replace(/\D+/g, '')}`,
+      montoBsActual ? `Monto: Bs. ${montoBsActual.toFixed(2)}` : null,
+    ].filter(Boolean);
+    if (await copiarTexto(lineas.join('\n'))) {
+      marcarCopiado(e.currentTarget);
+    }
+  });
+
+  function pintarEstadoSistema() {
+    if (!estadoConfirmadores) return;
+    const caja = document.getElementById('estadoSistema');
+    const txt = document.getElementById('estadoSistemaTexto');
+    const enLinea = metodoActivo === 'binance_pay'
+      ? Boolean(estadoConfirmadores.binanceAutomatico)
+      : Boolean(estadoConfirmadores.pagoMovilAutomatico);
+
+    caja.classList.remove('oculto', 'estado-ok', 'estado-aviso');
+    if (enLinea) {
+      caja.classList.add('estado-ok');
+      txt.textContent = 'Activación automática en línea · confirmación habitual en menos de 1 min';
+    } else {
+      caja.classList.add('estado-aviso');
+      txt.textContent = 'Verificación manual rápida activa · tu pago queda guardado y se activa al revisar';
+    }
+  }
 
   // Selector de método de pago (Pago Móvil vs Binance Pay)
   function seleccionarMetodo(nuevo) {
@@ -245,27 +440,23 @@
       ayudaRef.textContent = 'Escribe los últimos 6 números del comprobante para confirmar tu pago automáticamente.';
     }
     document.getElementById('mensajeError').classList.add('oculto');
+    pintarEstadoSistema();
   }
 
   document.getElementById('tabPagoMovil').addEventListener('click', () => seleccionarMetodo('pago_movil'));
   document.getElementById('tabBinancePay').addEventListener('click', () => seleccionarMetodo('binance_pay'));
 
-  // Botones copiar
-  document.querySelectorAll('.btn-copiar').forEach((btn) => {
-    btn.addEventListener('click', async () => {
-      const id = btn.getAttribute('data-copiar');
-      const texto = (document.getElementById(id)?.textContent || '').trim();
-      if (!texto || texto === '—' || texto.includes('Calculando')) return;
-      try {
-        await navigator.clipboard.writeText(texto);
-        const orig = btn.textContent;
-        btn.textContent = 'Copiado';
-        setTimeout(() => { btn.textContent = orig; }, 1600);
-      } catch {
-        // Fallback silencioso si el navegador bloquea clipboard
-      }
-    });
-  });
+  async function cargarEstadoConfirmadores() {
+    if (!workerUrl || workerUrl.includes('REEMPLAZAR')) return;
+    try {
+      const res = await fetch(`${workerUrl}/v1/estado-confirmador`);
+      if (!res.ok) return;
+      estadoConfirmadores = await res.json();
+      pintarEstadoSistema();
+    } catch {
+      // Silencioso si no hay red
+    }
+  }
 
   // Cargar tasa BCV desde el Worker
   async function cargarTasa() {
@@ -273,7 +464,7 @@
     const pmMontoBs = document.getElementById('pmMontoBs');
     const pmMontoBsRaw = document.getElementById('pmMontoBsRaw');
     if (!workerUrl || workerUrl.includes('REEMPLAZAR')) {
-      tasaInfo.textContent = 'Equivalente en bolívares a la tasa oficial BCV del día · o 10 USDT vía Binance Pay.';
+      tasaInfo.textContent = `Equivalente en bolívares a la tasa oficial BCV del día · o ${precioUsd} USDT vía Binance Pay.`;
       pmMontoBs.textContent = `$${precioUsd} a tasa BCV del día`;
       return;
     }
@@ -287,7 +478,8 @@
         const tasaFmt = data.tasaBcv.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
         pmMontoBs.textContent = `Bs. ${montoFmt}`;
         pmMontoBsRaw.textContent = data.montoBs.toFixed(2);
-        tasaInfo.textContent = `Tasa oficial BCV: Bs. ${tasaFmt} por USD · Total: Bs. ${montoFmt} (o ${precioUsd} USDT en Binance Pay)`;
+        const notaRespaldo = data.esRespaldo && data.fechaTasa ? ` (última registrada ${data.fechaTasa})` : '';
+        tasaInfo.textContent = `Tasa oficial BCV${notaRespaldo}: Bs. ${tasaFmt} por USD · Total: Bs. ${montoFmt} (o ${precioUsd} USDT en Binance Pay)`;
       } else {
         tasaInfo.textContent = `Equivalente en bolívares a la tasa oficial BCV del día · o ${precioUsd} USDT en Binance Pay.`;
         pmMontoBs.textContent = `$${precioUsd} a tasa BCV del día`;
@@ -299,6 +491,180 @@
   }
 
   cargarTasa();
+  cargarEstadoConfirmadores();
+
+  function detenerPolling() {
+    if (timerPolling) {
+      clearInterval(timerPolling);
+      timerPolling = null;
+    }
+  }
+
+  function prepararEnlacesAyuda(rep) {
+    const codigo = (rep.id || '').slice(0, 8).toUpperCase();
+    const metodoLabel = rep.metodo === 'binance_pay' ? 'Binance Pay' : 'Pago Móvil';
+    const textoMsg = `Hola, reporté mi pago de Psiccostudio Pro y necesito ayuda para verificarlo.\nCorreo: ${rep.correo}\nMétodo: ${metodoLabel}\nReferencia: ${rep.ref}\nCódigo: ${codigo}`;
+    if (whatsappSoporte) {
+      const btnWa = document.getElementById('btnWhatsappAyuda');
+      btnWa.href = `https://wa.me/${whatsappSoporte}?text=${encodeURIComponent(textoMsg)}`;
+      btnWa.classList.remove('oculto');
+    }
+    const btnMail = document.getElementById('btnCorreoAyuda');
+    btnMail.href = `mailto:${soporteCorreo}?subject=${encodeURIComponent(`Verificación de pago Psiccostudio Pro (${codigo})`)}&body=${encodeURIComponent(textoMsg)}`;
+  }
+
+  function mostrarConfirmado(rep, venceEl) {
+    detenerPolling();
+    try { sessionStorage.removeItem(KEY_ULTIMO_REPORTE); } catch {}
+
+    const banner = document.getElementById('exitoBanner');
+    banner.className = 'aviso aviso-ok';
+    banner.style.marginTop = '0';
+    document.getElementById('exitoTitulo').textContent = '¡Pago confirmado! Tu cuenta Pro ya está activa';
+    document.getElementById('exitoDetalle').textContent =
+      `Plan Pro vigente hasta el ${venceEl}.`;
+
+    const paso2 = document.getElementById('paso2');
+    paso2.className = 'paso-item paso-listo';
+    document.getElementById('paso2Icono').textContent = '✓';
+    document.getElementById('paso2Texto').textContent = rep.metodo === 'binance_pay'
+      ? 'Pago confirmado en Binance Pay'
+      : 'Pago confirmado en BBVA Provincial';
+
+    const paso3 = document.getElementById('paso3');
+    paso3.className = 'paso-item paso-listo';
+    document.getElementById('paso3Icono').textContent = '✓';
+    document.getElementById('paso3Texto').textContent = `Plan Pro activo hasta el ${venceEl}`;
+
+    document.getElementById('instruccionCorreo').textContent = rep.correo;
+    document.getElementById('bloqueInstruccionApp').classList.remove('oculto');
+    document.getElementById('bloqueAyudaPendiente').classList.add('oculto');
+    document.getElementById('btnReintentarConsulta').classList.add('oculto');
+  }
+
+  function mostrarRechazado(rep, nota) {
+    detenerPolling();
+    try { sessionStorage.removeItem(KEY_ULTIMO_REPORTE); } catch {}
+
+    const banner = document.getElementById('exitoBanner');
+    banner.className = 'aviso aviso-err';
+    banner.style.marginTop = '0';
+    document.getElementById('exitoTitulo').textContent = 'No pudimos validar este comprobante';
+    document.getElementById('exitoDetalle').textContent =
+      nota ? `Motivo: ${nota}` : 'No encontramos un depósito coincidente con esa referencia.';
+
+    const paso2 = document.getElementById('paso2');
+    paso2.className = 'paso-item';
+    document.getElementById('paso2Icono').textContent = '!';
+    document.getElementById('paso2Texto').textContent = 'Requiere revisión con soporte';
+
+    prepararEnlacesAyuda(rep);
+    document.getElementById('bloqueAyudaPendiente').classList.remove('oculto');
+    document.getElementById('btnReintentarConsulta').classList.add('oculto');
+  }
+
+  function mostrarEsperando(rep, agotado) {
+    const esBinance = rep.metodo === 'binance_pay';
+    const banner = document.getElementById('exitoBanner');
+    banner.className = agotado ? 'aviso aviso-ambar' : 'aviso aviso-ok';
+    banner.style.marginTop = '0';
+
+    document.getElementById('exitoTitulo').textContent = agotado
+      ? 'Tu reporte está guardado y pendiente de confirmación'
+      : '¡Comprobante recibido! Verificando en vivo…';
+    document.getElementById('exitoDetalle').textContent = agotado
+      ? 'La notificación bancaria está tardando más de lo normal. No tienes que volver a pagar: revisaremos este comprobante y te enviaremos un correo apenas quede activo.'
+      : esBinance
+        ? 'Esperando la confirmación automática de Binance Pay (suele tardar de 30 segundos a 2 minutos). No cierres esta página.'
+        : 'Esperando la confirmación automática de BBVA Provincial (suele tardar menos de 1 minuto). No cierres esta página.';
+
+    const paso2 = document.getElementById('paso2');
+    paso2.className = 'paso-item paso-activo';
+    document.getElementById('paso2Icono').innerHTML = agotado ? '⏳' : '<span class="spinner"></span>';
+    document.getElementById('paso2Texto').textContent = agotado
+      ? 'En revisión por retraso bancario o manual'
+      : esBinance
+        ? 'Esperando confirmación automática de Binance Pay…'
+        : 'Esperando confirmación automática de BBVA Provincial…';
+
+    document.getElementById('paso3').className = 'paso-item';
+    document.getElementById('paso3Icono').textContent = '3';
+    document.getElementById('paso3Texto').textContent = 'Plan Pro activado en tu cuenta';
+
+    document.getElementById('bloqueInstruccionApp').classList.add('oculto');
+    prepararEnlacesAyuda(rep);
+    document.getElementById('bloqueAyudaPendiente').classList.toggle('oculto', !agotado);
+    document.getElementById('btnReintentarConsulta').classList.toggle('oculto', !agotado);
+  }
+
+  async function consultarEstadoUnaVez(rep) {
+    if (!rep?.id || !rep?.tokenEstado) return;
+    try {
+      const url = `${workerUrl}/v1/solicitud/estado?id=${encodeURIComponent(rep.id)}&token=${encodeURIComponent(rep.tokenEstado)}`;
+      const res = await fetch(url);
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data.estado === 'aprobada' && data.venceEl) {
+        mostrarConfirmado(rep, data.venceEl);
+      } else if (data.estado === 'rechazada') {
+        mostrarRechazado(rep, data.nota);
+      }
+    } catch {
+      // Silencioso; el siguiente tick reintenta
+    }
+  }
+
+  function iniciarSeguimientoEnVivo(rep) {
+    reporteActual = rep;
+    detenerPolling();
+    intentosPolling = 0;
+
+    document.getElementById('exitoRef').textContent = (rep.ref || '').toUpperCase();
+    document.getElementById('exitoCorreo').textContent = rep.correo;
+    document.getElementById('exitoCodigo').textContent = `Código ${(rep.id || '').slice(0, 8).toUpperCase()}`;
+    document.getElementById('seccionFormulario').classList.add('oculto');
+    document.getElementById('seccionExito').classList.remove('oculto');
+
+    if (rep.activadoAutomaticamente && rep.venceEl) {
+      mostrarConfirmado(rep, rep.venceEl);
+      return;
+    }
+
+    try { sessionStorage.setItem(KEY_ULTIMO_REPORTE, JSON.stringify(rep)); } catch {}
+    mostrarEsperando(rep, false);
+
+    // Mostrar botón de soporte discreto después de 45 segundos si sigue pendiente
+    timerPolling = setInterval(async () => {
+      intentosPolling++;
+      await consultarEstadoUnaVez(rep);
+      if (!timerPolling) return;
+      if (intentosPolling === 10) {
+        prepararEnlacesAyuda(rep);
+        document.getElementById('bloqueAyudaPendiente').classList.remove('oculto');
+      }
+      if (intentosPolling >= 45) {
+        detenerPolling();
+        mostrarEsperando(rep, true);
+      }
+    }, 4000);
+  }
+
+  // Restaurar seguimiento si el usuario recargó la página mientras esperaba
+  (function restaurarSeguimiento() {
+    try {
+      const raw = sessionStorage.getItem(KEY_ULTIMO_REPORTE);
+      if (!raw) return;
+      const rep = JSON.parse(raw);
+      if (rep && rep.id && rep.tokenEstado && Date.now() - Number(rep.creadoEn || 0) < 30 * 60_000) {
+        iniciarSeguimientoEnVivo(rep);
+        consultarEstadoUnaVez(rep);
+      } else {
+        sessionStorage.removeItem(KEY_ULTIMO_REPORTE);
+      }
+    } catch {
+      // Ignora JSON inválido
+    }
+  })();
 
   // Envío del formulario
   const form = document.getElementById('formPago');
@@ -340,7 +706,7 @@
     }
 
     btnEnviar.disabled = true;
-    btnEnviar.textContent = 'Enviando…';
+    btnEnviar.textContent = 'Verificando…';
     try {
       const payload = esBinance
         ? {
@@ -366,29 +732,35 @@
       if (!res.ok) {
         return mostrarError(data.error || 'No se pudo registrar el reporte. Intenta de nuevo.');
       }
-      document.getElementById('exitoRef').textContent = referencia.toUpperCase();
-      document.getElementById('exitoCorreo').textContent = correo;
-      if (data.activadoAutomaticamente && data.venceEl) {
-        document.getElementById('exitoTitulo').textContent = '¡Pago confirmado al instante!';
-        document.getElementById('exitoDetalle').textContent =
-          `Tu plan Pro ya está activo hasta el ${data.venceEl}. Abre Psiccostudio con esa cuenta de Google y se actualizará automáticamente.`;
-      } else {
-        document.getElementById('exitoTitulo').textContent = '¡Reporte recibido!';
-        document.getElementById('exitoDetalle').textContent = esBinance
-          ? 'En cuanto se confirme el ingreso en Binance Pay (suele tardar 1 a 2 minutos), tu plan Pro quedará activo automáticamente: solo abre Psiccostudio con esa cuenta de Google.'
-          : 'En cuanto se confirme el ingreso en BBVA Provincial, tu plan Pro quedará activo automáticamente: solo abre Psiccostudio con esa cuenta de Google.';
-      }
-      document.getElementById('seccionFormulario').classList.add('oculto');
-      document.getElementById('seccionExito').classList.remove('oculto');
+
+      iniciarSeguimientoEnVivo({
+        id: data.id,
+        tokenEstado: data.tokenEstado,
+        correo,
+        ref: referencia,
+        metodo: data.metodo || metodoActivo,
+        activadoAutomaticamente: Boolean(data.activadoAutomaticamente),
+        venceEl: data.venceEl || null,
+        creadoEn: Date.now(),
+      });
     } catch {
       mostrarError('No pudimos conectar con el servidor. Verifica tu conexión e intenta de nuevo.');
     } finally {
       btnEnviar.disabled = false;
-      btnEnviar.textContent = 'Enviar comprobante de pago';
+      btnEnviar.textContent = 'Enviar comprobante y activar Pro';
+    }
+  });
+
+  document.getElementById('btnReintentarConsulta').addEventListener('click', () => {
+    if (reporteActual) {
+      consultarEstadoUnaVez(reporteActual);
     }
   });
 
   document.getElementById('btnNuevoReporte').addEventListener('click', () => {
+    detenerPolling();
+    try { sessionStorage.removeItem(KEY_ULTIMO_REPORTE); } catch {}
+    reporteActual = null;
     form.reset();
     document.getElementById('seccionExito').classList.add('oculto');
     document.getElementById('seccionFormulario').classList.remove('oculto');

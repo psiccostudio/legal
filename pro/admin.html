@@ -7,7 +7,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src data: https://psiccostudio.github.io; connect-src https://psiccostudio-pase.psiccostudio.workers.dev https://api.psiccostudio.com; base-uri 'none'; form-action 'none'">
   <meta name="robots" content="noindex, nofollow">
   <title>Panel Admin · Psiccostudio</title>
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=2026121401">
 </head>
 <body>
 <main style="max-width:780px">
@@ -59,9 +59,24 @@
         <button type="button" class="btn-secundario" id="btnVerPases">Ver pases activos</button>
       </div>
 
+      <div class="aviso aviso-ok" style="margin-top:0;margin-bottom:16px">
+        Los pagos que coinciden automáticamente se activan solos y reciben correo de confirmación. Aquí solo aparecen los que requieren revisión manual (por ejemplo, si alguien escribió mal un dígito o pagó de menos).
+      </div>
+
+      <section class="tarjeta">
+        <h2>Salud de los confirmadores</h2>
+        <div id="estadoConfirmadores"><p class="ayuda">Cargando…</p></div>
+      </section>
+
       <section class="tarjeta">
         <h2>Pagos pendientes de verificar (Pago Móvil / Binance Pay)</h2>
         <div id="listaPendientes"><p class="ayuda">Cargando…</p></div>
+      </section>
+
+      <section class="tarjeta">
+        <h2>Depósitos recibidos sin empatar (últimos 7 días)</h2>
+        <p class="ayuda" style="margin-bottom:10px">Si un psicólogo se equivocó en la referencia, aquí verás el ingreso real del banco/Binance para empatarlo en un clic.</p>
+        <div id="listaHuerfanos"><p class="ayuda">Cargando…</p></div>
       </section>
 
       <section class="tarjeta">
@@ -89,7 +104,7 @@
   </div>
 </main>
 
-<script src="config.js?v=2026120601"></script>
+<script src="config.js?v=2026121401"></script>
 <script>
   const cfg = window.PSICCO_CONFIG || {};
   const workerUrl = (cfg.workerUrl || '').replace(/\/+$/, '');
@@ -371,66 +386,164 @@
   document.getElementById('btnVerPublicadas').addEventListener('click', cargarPublicadas);
 
   // ───────────────────── Pagos Pro ─────────────────────
+  let solicitudesPendientesCache = [];
+
+  function formatoEstadoConfirmador(nombre, det) {
+    const enLinea = Boolean(det?.enLinea);
+    const clase = enLinea ? 'insignia insignia-ok' : 'insignia insignia-aviso';
+    const estadoTxt = enLinea
+      ? `En línea (hace ${det.minutosAtras ?? 0} min)`
+      : det?.ultimoLatido
+        ? `Sin señal (hace ${det.minutosAtras ?? '?'} min)`
+        : 'Sin configurar todavía';
+    return `
+      <div class="dato-fila" style="margin-bottom:8px">
+        <span><strong>${escapar(nombre)}</strong></span>
+        <span class="${clase}">${escapar(estadoTxt)}</span>
+      </div>
+    `;
+  }
+
   async function cargarPendientes() {
     const cont = document.getElementById('listaPendientes');
     cont.innerHTML = '<p class="ayuda">Cargando…</p>';
     try {
       const { solicitudes } = await apiAdmin('/v1/admin/solicitudes?estado=pendiente');
-      document.getElementById('badgePagos').textContent = solicitudes.length ? `(${solicitudes.length})` : '';
-      if (!solicitudes || solicitudes.length === 0) {
+      solicitudesPendientesCache = solicitudes || [];
+      document.getElementById('badgePagos').textContent = solicitudesPendientesCache.length
+        ? `(${solicitudesPendientesCache.length})`
+        : '';
+      if (solicitudesPendientesCache.length === 0) {
         cont.innerHTML = '<p class="ayuda">No hay pagos pendientes.</p>';
+      } else {
+        cont.innerHTML = solicitudesPendientesCache.map((s) => {
+          const esBinance = s.metodo === 'binance_pay';
+          const detalle = esBinance
+            ? `Método: Binance Pay · Monto: ${s.monto_usdt ? `${Number(s.monto_usdt).toFixed(2)} USDT` : '10.00 USDT'}`
+            : `Banco: ${escapar(s.banco_emisor || 'No indicado')} · Tel: ${escapar(s.telefono_emisor || '—')} · Monto: ${s.monto_bs ? `Bs. ${Number(s.monto_bs).toFixed(2)}` : '—'}`;
+          const etiquetaRef = esBinance ? 'Orden' : 'Ref';
+          const valorRef = esBinance ? String(s.referencia || '').replace(/^binance:/i, '') : (s.ref6 || s.referencia);
+          return `
+          <div class="caja-suave" style="margin-bottom:12px">
+            <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
+              <strong>${escapar(s.correo)}</strong>
+              <span class="insignia">${etiquetaRef}: ${escapar(valorRef)}</span>
+            </div>
+            <p class="ayuda" style="margin:6px 0 0">${detalle}</p>
+            <p class="ayuda" style="margin:2px 0 0">Reportado: ${escapar(s.creado_el)}</p>
+            <div class="acciones">
+              <button type="button" class="btn-principal" style="width:auto;padding:8px 14px" data-aprobar="${escapar(s.id)}">Aprobar (+30 días)</button>
+              <button type="button" class="btn-peligro" data-rechazar="${escapar(s.id)}">Rechazar</button>
+            </div>
+          </div>
+        `;
+        }).join('');
+
+        cont.querySelectorAll('[data-aprobar]').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            btn.disabled = true;
+            try {
+              const res = await apiAdmin('/v1/admin/aprobar', {
+                method: 'POST',
+                body: JSON.stringify({ id: btn.getAttribute('data-aprobar') }),
+              });
+              alert(`Activado ${res.correo} hasta ${res.venceEl} (correo de confirmación enviado si está configurado).`);
+              await cargarTodoPagos();
+            } catch (err) {
+              alert('Error: ' + err.message);
+              btn.disabled = false;
+            }
+          });
+        });
+
+        cont.querySelectorAll('[data-rechazar]').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const nota = prompt('Motivo del rechazo (opcional):') || '';
+            btn.disabled = true;
+            try {
+              await apiAdmin('/v1/admin/rechazar', {
+                method: 'POST',
+                body: JSON.stringify({ id: btn.getAttribute('data-rechazar'), nota }),
+              });
+              await cargarTodoPagos();
+            } catch (err) {
+              alert('Error: ' + err.message);
+              btn.disabled = false;
+            }
+          });
+        });
+      }
+    } catch (err) {
+      cont.innerHTML = `<div class="aviso aviso-err">${escapar(err.message)}</div>`;
+    }
+  }
+
+  async function cargarHuerfanosYConfirmadores() {
+    const contSalud = document.getElementById('estadoConfirmadores');
+    const contHuerf = document.getElementById('listaHuerfanos');
+    contHuerf.innerHTML = '<p class="ayuda">Cargando…</p>';
+    try {
+      const data = await apiAdmin('/v1/admin/depositos-huerfanos');
+      const det = data.confirmadores?.detalles || {};
+      contSalud.innerHTML =
+        formatoEstadoConfirmador('Android BBVA Provincial', det.android) +
+        formatoEstadoConfirmador('Gmail BBVA Provincial (respaldo)', det.provincialGmail) +
+        formatoEstadoConfirmador('Gmail Binance Pay', det.binance);
+
+      const items = [
+        ...(data.depositosBanco || []).map((d) => ({
+          tipo: 'banco',
+          depositoId: d.referencia_completa,
+          titulo: `Pago Móvil · Bs. ${Number(d.monto_bs).toFixed(2)}`,
+          sub: `Ref6: ${d.ref6} (completa: ${d.referencia_completa}) · Fecha: ${d.fecha_ve} · Origen: ${d.origen}`,
+        })),
+        ...(data.depositosBinance || []).map((d) => ({
+          tipo: 'binance',
+          depositoId: d.orden_id,
+          titulo: `Binance Pay · ${Number(d.monto_usdt).toFixed(2)} USDT`,
+          sub: `Orden: ${d.orden_id} · Pagador: ${d.pagador || '—'} · Fecha: ${d.fecha_ve}`,
+        })),
+      ];
+
+      if (items.length === 0) {
+        contHuerf.innerHTML = '<p class="ayuda">No hay depósitos reales sin empatar en los últimos 7 días.</p>';
         return;
       }
-      cont.innerHTML = solicitudes.map((s) => {
-        const esBinance = s.metodo === 'binance_pay';
-        const detalle = esBinance
-          ? `Método: Binance Pay · Monto: ${s.monto_usdt ? `${Number(s.monto_usdt).toFixed(2)} USDT` : '10.00 USDT'}`
-          : `Banco: ${escapar(s.banco_emisor || 'No indicado')} · Tel: ${escapar(s.telefono_emisor || '—')} · Monto: ${s.monto_bs ? `Bs. ${Number(s.monto_bs).toFixed(2)}` : '—'}`;
-        const etiquetaRef = esBinance ? 'Orden' : 'Ref';
-        const valorRef = esBinance ? String(s.referencia || '').replace(/^binance:/i, '') : (s.ref6 || s.referencia);
-        return `
-        <div class="caja-suave" style="margin-bottom:12px">
-          <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
-            <strong>${escapar(s.correo)}</strong>
-            <span class="insignia">${etiquetaRef}: ${escapar(valorRef)}</span>
-          </div>
-          <p class="ayuda" style="margin:6px 0 0">${detalle}</p>
-          <p class="ayuda" style="margin:2px 0 0">Reportado: ${escapar(s.creado_el)}</p>
-          <div class="acciones">
-            <button type="button" class="btn-principal" style="width:auto;padding:8px 14px" data-aprobar="${escapar(s.id)}">Aprobar (+30 días)</button>
-            <button type="button" class="btn-peligro" data-rechazar="${escapar(s.id)}">Rechazar</button>
-          </div>
-        </div>
-      `;
+
+      const opcionesSol = solicitudesPendientesCache.map((s) => {
+        const ref = s.metodo === 'binance_pay' ? String(s.referencia || '').replace(/^binance:/i, '') : (s.ref6 || s.referencia);
+        return `<option value="${escapar(s.id)}">${escapar(s.correo)} (Ref: ${escapar(ref)})</option>`;
       }).join('');
 
-      cont.querySelectorAll('[data-aprobar]').forEach((btn) => {
-        btn.addEventListener('click', async () => {
-          btn.disabled = true;
-          try {
-            const res = await apiAdmin('/v1/admin/aprobar', {
-              method: 'POST',
-              body: JSON.stringify({ id: btn.getAttribute('data-aprobar') }),
-            });
-            alert(`Activado ${res.correo} hasta ${res.venceEl}`);
-            cargarPendientes();
-          } catch (err) {
-            alert('Error: ' + err.message);
-            btn.disabled = false;
-          }
-        });
-      });
+      contHuerf.innerHTML = items.map((d, idx) => `
+        <div class="caja-suave" style="margin-bottom:12px">
+          <div><strong>${escapar(d.titulo)}</strong></div>
+          <p class="ayuda" style="margin:4px 0 8px">${escapar(d.sub)}</p>
+          ${solicitudesPendientesCache.length > 0 ? `
+            <div class="acciones" style="align-items:center">
+              <select id="sel-emp-${idx}" style="flex:1;min-width:200px">${opcionesSol}</select>
+              <button type="button" class="btn-principal" style="width:auto;padding:8px 14px" data-empatar-idx="${idx}" data-tipo="${escapar(d.tipo)}" data-dep-id="${escapar(d.depositoId)}">Empatar y activar (+30 días)</button>
+            </div>
+          ` : '<p class="ayuda" style="margin:0">No hay solicitudes pendientes con las cuales empatar.</p>'}
+        </div>
+      `).join('');
 
-      cont.querySelectorAll('[data-rechazar]').forEach((btn) => {
+      contHuerf.querySelectorAll('[data-empatar-idx]').forEach((btn) => {
         btn.addEventListener('click', async () => {
-          const nota = prompt('Motivo del rechazo (opcional):') || '';
+          const idx = btn.getAttribute('data-empatar-idx');
+          const tipo = btn.getAttribute('data-tipo');
+          const depositoId = btn.getAttribute('data-dep-id');
+          const sel = document.getElementById(`sel-emp-${idx}`);
+          const solicitudId = sel ? sel.value : '';
+          if (!solicitudId) return;
           btn.disabled = true;
           try {
-            await apiAdmin('/v1/admin/rechazar', {
+            const res = await apiAdmin('/v1/admin/empatar', {
               method: 'POST',
-              body: JSON.stringify({ id: btn.getAttribute('data-rechazar'), nota }),
+              body: JSON.stringify({ tipo, depositoId, solicitudId }),
             });
-            cargarPendientes();
+            alert(`Empatado y activado ${res.correo} hasta ${res.venceEl}.`);
+            await cargarTodoPagos();
           } catch (err) {
             alert('Error: ' + err.message);
             btn.disabled = false;
@@ -438,8 +551,13 @@
         });
       });
     } catch (err) {
-      cont.innerHTML = `<div class="aviso aviso-err">${escapar(err.message)}</div>`;
+      contHuerf.innerHTML = `<div class="aviso aviso-err">${escapar(err.message)}</div>`;
     }
+  }
+
+  async function cargarTodoPagos() {
+    await cargarPendientes();
+    await cargarHuerfanosYConfirmadores();
   }
 
   async function entrar(token) {
@@ -451,7 +569,7 @@
       document.getElementById('secLogin').classList.add('oculto');
       document.getElementById('secPanel').classList.remove('oculto');
       cargarPropuestasFormacion();
-      cargarPendientes();
+      cargarTodoPagos();
     } catch (err) {
       sessionStorage.removeItem(KEY);
       errLogin.textContent = 'No se pudo autenticar: ' + err.message;
@@ -468,7 +586,7 @@
     location.reload();
   });
 
-  document.getElementById('btnRecargar').addEventListener('click', cargarPendientes);
+  document.getElementById('btnRecargar').addEventListener('click', cargarTodoPagos);
 
   document.getElementById('btnVerPases').addEventListener('click', async () => {
     const sec = document.getElementById('secPases');
