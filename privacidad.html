@@ -53,9 +53,9 @@
 <body>
 <main>
   <h1>Política de privacidad de Psiccostudio</h1>
-  <p class="fecha">Última actualización: 21 de diciembre de 2026</p>
+  <p class="fecha">Última actualización: 26 de diciembre de 2026</p>
 
-  <p class="intro">Psiccostudio guarda todos los datos clínicos y de organización de tu consulta <strong>únicamente en tu teléfono, cifrados</strong>: nosotros no recibimos, vemos ni almacenamos información de tus pacientes en ningún servidor. Iniciar sesión con Google es opcional; si lo haces, tu correo solo se usa en tu teléfono (por ejemplo, para conectar tu propio Google Drive) y para consultar en nuestro servidor administrativo mínimo si tienes un plan Pro asociado a tu cuenta.</p>
+  <p class="intro">Psiccostudio opera bajo una arquitectura <strong>offline-first con cifrado local</strong> (actualmente Android y Windows, y próximamente iOS): guarda todos los datos clínicos y de organización de tu consulta <strong>únicamente en tu dispositivo, cifrados</strong>. No almacenamos historias clínicas ni información de tus pacientes en servidores externos, en línea con los principios de confidencialidad y resguardo del <strong>Código de Ética Profesional del Psicólogo (FPV 2026)</strong>. Iniciar sesión con Google es opcional; si lo haces, tu correo solo se usa en tu dispositivo (por ejemplo, para conectar tu propio Google Drive) y para consultar en nuestro servidor administrativo mínimo si tienes un plan Pro asociado a tu cuenta.</p>
 
   <section class="resumen">
     <h2>En resumen</h2>
@@ -117,7 +117,7 @@
   <ul>
     <li><strong>Suscripción en Google Play:</strong> el pago lo procesa directamente Google Play; Psiccostudio no ve ni almacena datos de tu tarjeta. La app solo consulta a Play Store en el teléfono si existe una suscripción activa y guarda localmente ese estado. La librería oficial de facturación exigida por Google (Play Billing, componente <code>datatransport</code>) puede enviar a Google datos técnicos y de diagnóstico de facturación conforme a la <a href="https://policies.google.com/privacy">política de privacidad de Google</a>, sin acceso a tus pacientes.</li>
     <li><strong>Servidor mínimo de planes (alojado en Cloudflare):</strong> si iniciaste sesión con Google en la app, un módulo aislado consulta por HTTPS a <code>psiccostudio-pase.psiccostudio.workers.dev/v1/pase</code> enviando únicamente tu dirección de correo electrónico en el cuerpo de la petición (sin identificadores del teléfono, sin cookies y sin ningún dato clínico) para recibir si tu cuenta tiene un plan Pro activo y su fecha de vencimiento (<code>AAAA-MM-DD</code>). Si no inicias sesión con Google, esta consulta no se realiza.</li>
-    <li><strong>Pagos asociados a tu cuenta fuera de la app:</strong> si adquieres o renuevas un periodo Pro asociado a tu correo a través de nuestros canales web (por ejemplo, mediante Pago Móvil en Venezuela), nuestro servidor guarda tu correo electrónico, la vigencia de tu plan, los datos necesarios para conciliar el pago (referencia bancaria, monto en bolívares a tasa oficial BCV, fecha y, si los indicas, banco y teléfono emisor, junto con la notificación bancaria de recepción del depósito) y contadores temporales por dirección IP contra intentos abusivos o spam, que se depuran periódicamente. Si habilitamos avisos transaccionales de vencimiento (mediante un proveedor de correo transaccional como Resend), podremos enviarte un recordatorio a ese correo pocos días antes de que venza tu periodo, sin publicidad.</li>
+    <li><strong>Pagos asociados a tu cuenta fuera de la app:</strong> si adquieres o renuevas un periodo Pro (<strong>$15 / mes · 30 días</strong>) asociado a tu correo a través de nuestros canales web (mediante Pago Móvil en bolívares a tasa oficial BCV o Binance Pay en USDT), nuestro servidor guarda tu correo electrónico, la vigencia de tu plan, los datos necesarios para conciliar el pago (referencia bancaria o ID de orden, monto en bolívares a tasa oficial BCV o en USDT, fecha y, si los indicas, banco y teléfono emisor, junto con la notificación de recepción del depósito) y contadores temporales por dirección IP contra intentos abusivos o spam, que se depuran periódicamente. Si habilitamos avisos transaccionales de vencimiento (mediante un proveedor de correo transaccional como Resend), podremos enviarte un recordatorio a ese correo pocos días antes de que venza tu periodo, sin publicidad.</li>
     <li><strong>Prueba y códigos de plan:</strong> los 30 días de prueba inicial se calculan localmente en tu teléfono (su fecha de inicio viaja en tu respaldo cifrado). Si cuentas con un código de plan firmado, este se verifica y guarda localmente en tu teléfono y en tu respaldo cifrado, sin enviarse a ningún servidor.</li>
   </ul>
 
@@ -143,7 +143,7 @@
   <p><strong>Cambios:</strong> si actualizamos esta política, publicaremos la nueva versión con su fecha en esta misma dirección y, si el cambio es importante, avisaremos dentro de la app.</p>
 
   <footer>
-    <p><strong>Responsable:</strong> José Valecillos · <a href="mailto:psiccostudio@gmail.com">psiccostudio@gmail.com</a> · <a href="terminos.html">Términos y condiciones</a> · Última actualización: 21 de diciembre de 2026.</p>
+    <p><strong>Responsable:</strong> José Valecillos · <a href="mailto:psiccostudio@gmail.com">psiccostudio@gmail.com</a> · <a href="terminos.html">Términos y condiciones</a> · Última actualización: 26 de diciembre de 2026.</p>
   </footer>
 </main>
 </body>
