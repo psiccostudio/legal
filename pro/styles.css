@@ -483,3 +483,75 @@ footer {
     color: #fcd34d;
   }
 }
+
+/* Tabla comparativa Plan Gratis vs. Plan Pro */
+.tabla-planes-wrap {
+  overflow-x: auto;
+  margin-top: 12px;
+  border: 1px solid var(--linea);
+  border-radius: 10px;
+}
+
+.tabla-planes {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+
+.tabla-planes th,
+.tabla-planes td {
+  padding: 10px 12px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--linea);
+}
+
+.tabla-planes tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.tabla-planes thead th {
+  background: var(--caja);
+  font-weight: 700;
+  font-size: 0.84rem;
+  color: var(--texto);
+}
+
+.tabla-planes th.col-pro,
+.tabla-planes td.col-pro {
+  background: var(--ok-fondo);
+  color: var(--ok-texto);
+}
+
+.tabla-planes thead th.col-pro {
+  color: var(--ok-texto);
+}
+
+.tabla-planes td.col-pro {
+  font-weight: 600;
+}
+
+.tabla-planes td.col-modulo {
+  font-weight: 600;
+  color: var(--texto);
+}
+
+.tabla-planes td.col-gratis {
+  color: var(--suave);
+}
+
+.tabla-planes td.valor-no-incluido {
+  color: var(--suave);
+  opacity: 0.85;
+}
+
+@media (max-width: 540px) {
+  .tabla-planes {
+    font-size: 0.82rem;
+  }
+  .tabla-planes th,
+  .tabla-planes td {
+    padding: 8px 9px;
+  }
+}

@@ -6,12 +6,12 @@
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src https://psiccostudio-pase.psiccostudio.workers.dev https://api.psiccostudio.com; base-uri 'none'; form-action 'none'">
   <title>Activar Pro · Psiccostudio</title>
-  <link rel="stylesheet" href="styles.css?v=2026121401">
+  <link rel="stylesheet" href="styles.css?v=2026122601">
 </head>
 <body>
 <main>
   <h1>Psiccostudio Pro</h1>
-  <p class="subtitulo">Organiza tu consulta sin límites de pacientes, notas ni documentos. Activación vinculada a tu correo de Google.</p>
+  <p class="subtitulo">Desbloquea finanzas completas con progresión, carpetas y notas ilimitadas, seguimiento de tareas (%), Psiccostudio Reservas, publicación en Formación, temas Pro y más de 2 dispositivos. Activación vinculada a tu correo de Google.</p>
 
   <div id="estadoSistema" class="estado-sistema oculto" role="status" aria-live="polite">
     <span class="punto-estado" aria-hidden="true"></span>
@@ -24,13 +24,91 @@
 
   <section class="tarjeta">
     <div class="precio-linea">
-      <span class="precio-usd" id="precioUsd">$10</span>
+      <span class="precio-usd" id="precioUsd">$15</span>
       <span class="precio-periodo">/ mes (30 días)</span>
     </div>
     <p class="tasa-info" id="tasaInfo">Consultando tasa oficial BCV del día…</p>
     <p class="ayuda" style="margin-top:8px">
       Si ya tienes Pro vigente, los 30 días se suman a partir de tu fecha actual de vencimiento: no pierdes ningún día.
     </p>
+  </section>
+
+  <section class="tarjeta" id="comparativaPlanes">
+    <h2>Plan Gratis vs. Plan Pro</h2>
+    <p class="ayuda" style="margin-bottom:0">Compara qué incluye cada plan antes de activar Pro. Tus datos nunca se bloquean ni se borran.</p>
+    <div class="tabla-planes-wrap">
+      <table class="tabla-planes" aria-label="Comparativa entre Plan Gratis y Plan Pro">
+        <thead>
+          <tr>
+            <th>Módulo o funcionalidad</th>
+            <th>Plan Gratis</th>
+            <th class="col-pro">Plan Pro (<span id="tablaPrecioUsd">$15</span>/mes)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="col-modulo">Arquitectura offline-first y cifrado local (Android, Windows e iOS)</td>
+            <td class="col-gratis">Incluido completo</td>
+            <td class="col-pro">Incluido completo</td>
+          </tr>
+          <tr>
+            <td class="col-modulo">Registro de pacientes activos y agenda diaria</td>
+            <td class="col-gratis">Ilimitados</td>
+            <td class="col-pro">Ilimitados</td>
+          </tr>
+          <tr>
+            <td class="col-modulo">Modo para el sector público</td>
+            <td class="col-gratis">Incluido completo</td>
+            <td class="col-pro">Incluido completo</td>
+          </tr>
+          <tr>
+            <td class="col-modulo">Finanzas y control de honorarios a tasa BCV</td>
+            <td class="col-gratis">Registro básico</td>
+            <td class="col-pro">Registro completo con progresión semanal, mensual y anual</td>
+          </tr>
+          <tr>
+            <td class="col-modulo">Carpetas de materiales</td>
+            <td class="col-gratis">Hasta 5 carpetas</td>
+            <td class="col-pro">Ilimitadas</td>
+          </tr>
+          <tr>
+            <td class="col-modulo">Notas en ficha de paciente (fuera de documentos)</td>
+            <td class="col-gratis">Hasta 8 notas por paciente</td>
+            <td class="col-pro">Ilimitadas</td>
+          </tr>
+          <tr>
+            <td class="col-modulo">Pacientes archivados</td>
+            <td class="col-gratis">Hasta 10 pacientes archivados</td>
+            <td class="col-pro">Ilimitados</td>
+          </tr>
+          <tr>
+            <td class="col-modulo">Seguimiento de progreso y cumplimiento de tareas (%)</td>
+            <td class="col-gratis valor-no-incluido">No incluido</td>
+            <td class="col-pro">Incluido completo</td>
+          </tr>
+          <tr>
+            <td class="col-modulo">Página pública en Psiccostudio Reservas (Cloudflare)</td>
+            <td class="col-gratis valor-no-incluido">No incluida</td>
+            <td class="col-pro">Incluida completa</td>
+          </tr>
+          <tr>
+            <td class="col-modulo">Directorio informativo de Formación</td>
+            <td class="col-gratis">Solo consulta</td>
+            <td class="col-pro">Consulta y publicación habilitada</td>
+          </tr>
+          <tr>
+            <td class="col-modulo">Personalización visual</td>
+            <td class="col-gratis">Temas estándar</td>
+            <td class="col-pro">Temas Pro</td>
+          </tr>
+          <tr>
+            <td class="col-modulo">Dispositivos vinculados</td>
+            <td class="col-gratis">Hasta 2 dispositivos</td>
+            <td class="col-pro">Más de 2 dispositivos</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
   </section>
 
   <section class="tarjeta">
@@ -123,12 +201,12 @@
         <div class="dato-fila">
           <div>
             <span class="dato-etiqueta">Monto exacto a enviar</span>
-            <span class="dato-valor" id="bnMontoUsdt">10 USDT</span>
+            <span class="dato-valor" id="bnMontoUsdt">15 USDT</span>
           </div>
           <button type="button" class="btn-copiar" data-copiar="bnMontoUsdtRaw">Copiar</button>
         </div>
       </div>
-      <span id="bnMontoUsdtRaw" class="oculto">10</span>
+      <span id="bnMontoUsdtRaw" class="oculto">15</span>
       <p class="ayuda" style="margin-top:10px">
         En Binance: <em>Pagar (Pay) &rarr; Enviar &rarr; Pay ID &rarr; USDT</em>. Al finalizar, copia el <strong>ID de orden</strong> del comprobante.
       </p>
@@ -253,11 +331,11 @@
   </footer>
 </main>
 
-<script src="config.js?v=2026121401"></script>
+<script src="config.js?v=2026122601"></script>
 <script>
   const cfg = window.PSICCO_CONFIG || {};
   const workerUrl = (cfg.workerUrl || '').replace(/\/+$/, '');
-  const precioUsd = Number(cfg.precioUsd || 10) || 10;
+  const precioUsd = Number(cfg.precioUsd || 15) || 15;
   const soporteCorreo = cfg.correoSoporte || 'psiccostudio@gmail.com';
   const whatsappSoporte = String(cfg.whatsappSoporte || '').replace(/\D+/g, '');
   const KEY_ULTIMO_REPORTE = 'psicco_ultimo_reporte_v1';
@@ -275,6 +353,8 @@
   const pmDocumento = cfg.pagoMovil?.documento || '—';
 
   document.getElementById('precioUsd').textContent = `$${precioUsd}`;
+  const tablaPrecioUsd = document.getElementById('tablaPrecioUsd');
+  if (tablaPrecioUsd) tablaPrecioUsd.textContent = `$${precioUsd}`;
   if (pmTitular) {
     document.getElementById('pmTitular').textContent = pmTitular;
   } else {

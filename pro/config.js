@@ -22,7 +22,7 @@ window.PSICCO_CONFIG = {
   },
 
   // 4) Plan y contacto de soporte.
-  precioUsd: 10,
+  precioUsd: 15,
   diasPlan: 30,
   correoSoporte: "psiccostudio@gmail.com",
   whatsappSoporte: "584127440414",

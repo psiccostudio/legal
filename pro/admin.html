@@ -7,7 +7,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src data: https://psiccostudio.github.io; connect-src https://psiccostudio-pase.psiccostudio.workers.dev https://api.psiccostudio.com; base-uri 'none'; form-action 'none'">
   <meta name="robots" content="noindex, nofollow">
   <title>Panel Admin · Psiccostudio</title>
-  <link rel="stylesheet" href="styles.css?v=2026121401">
+  <link rel="stylesheet" href="styles.css?v=2026122601">
 </head>
 <body>
 <main style="max-width:780px">
@@ -64,6 +64,11 @@
       </div>
 
       <section class="tarjeta">
+        <h2>Tarifa vigente del plan Pro</h2>
+        <div id="tarifaAdmin"><p class="ayuda">Consultando tarifa y tasa BCV…</p></div>
+      </section>
+
+      <section class="tarjeta">
         <h2>Salud de los confirmadores</h2>
         <div id="estadoConfirmadores"><p class="ayuda">Cargando…</p></div>
       </section>
@@ -105,10 +110,11 @@
   </div>
 </main>
 
-<script src="config.js?v=2026121401"></script>
+<script src="config.js?v=2026122601"></script>
 <script>
   const cfg = window.PSICCO_CONFIG || {};
   const workerUrl = (cfg.workerUrl || '').replace(/\/+$/, '');
+  const precioUsdCfg = Number(cfg.precioUsd || 15) || 15;
   const KEY = 'psicco_admin_token';
 
   function getToken() { return sessionStorage.getItem(KEY) || ''; }
@@ -420,7 +426,7 @@
         cont.innerHTML = solicitudesPendientesCache.map((s) => {
           const esBinance = s.metodo === 'binance_pay';
           const detalle = esBinance
-            ? `Método: Binance Pay · Monto: ${s.monto_usdt ? `${Number(s.monto_usdt).toFixed(2)} USDT` : '10.00 USDT'}`
+            ? `Método: Binance Pay · Monto: ${s.monto_usdt ? `${Number(s.monto_usdt).toFixed(2)} USDT` : `${precioUsdCfg.toFixed(2)} USDT`}`
             : `Banco: ${escapar(s.banco_emisor || 'No indicado')} · Tel: ${escapar(s.telefono_emisor || '—')} · Monto: ${s.monto_bs ? `Bs. ${Number(s.monto_bs).toFixed(2)}` : '—'}`;
           const etiquetaRef = esBinance ? 'Orden' : 'Ref';
           const valorRef = esBinance ? String(s.referencia || '').replace(/^binance:/i, '') : (s.ref6 || s.referencia);
@@ -556,8 +562,32 @@
     }
   }
 
+  async function cargarTarifaAdmin() {
+    const cont = document.getElementById('tarifaAdmin');
+    if (!cont) return;
+    try {
+      const res = await fetch(`${workerUrl}/v1/tasa`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      const usd = Number(data.precioUsd || precioUsdCfg) || precioUsdCfg;
+      const dias = Number(data.dias || cfg.diasPlan || 30) || 30;
+      const montoBsTxt = typeof data.montoBs === 'number' && typeof data.tasaBcv === 'number'
+        ? `Bs. ${data.montoBs.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} (tasa BCV: Bs. ${data.tasaBcv.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })})`
+        : 'Tasa BCV no disponible';
+      cont.innerHTML = `
+        <div class="dato-fila">
+          <span><strong>Plan Pro (${escapar(dias)} días)</strong> · ${escapar(usd)} USDT en Binance Pay</span>
+          <span class="insignia insignia-ok">$${escapar(usd)}/mes</span>
+        </div>
+        <p class="ayuda" style="margin:8px 0 0">Pago Móvil esperado hoy: <strong>${escapar(montoBsTxt)}</strong></p>
+      `;
+    } catch {
+      cont.innerHTML = `<p class="ayuda">Tarifa configurada: <strong>$${escapar(precioUsdCfg)}/mes</strong> (${escapar(precioUsdCfg)} USDT).</p>`;
+    }
+  }
+
   async function cargarTodoPagos() {
-    await cargarPendientes();
+    await Promise.all([cargarTarifaAdmin(), cargarPendientes()]);
     await cargarHuerfanosYConfirmadores();
   }
 
